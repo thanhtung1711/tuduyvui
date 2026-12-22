@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tư Duy Vui</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/coding.css">
+</head>
+<body>
+
+<!-- 1. Choose a kid -->
+<section class="screen" id="screen-profiles">
+  <h1>🧠 Tư Duy Vui</h1>
+  <p class="sub">Ai đang chơi nhỉ?</p>
+  <div class="profiles" id="kids"></div>
+
+  <div class="modal" id="add-form" hidden>
+  <form class="form" id="kid-form">
+    <h2 id="form-title">Thêm bé mới</h2>
+    <label for="kid-name">Tên của bé</label>
+    <input id="kid-name" maxlength="14" autocomplete="off">
+    <label>Chọn hình</label>
+    <div class="faces" id="faces"></div>
+    <div id="unlock-row">
+      <label>Mở màn (dành cho bố mẹ)</label>
+      <div class="choice" id="unlocks"></div>
+    </div>
+    <p class="form-actions">
+      <button class="btn white" type="button" id="btn-cancel">Huỷ</button>
+      <button class="btn green" type="submit" id="btn-save">Xong ✔</button>
+    </p>
+    <div class="delete-zone" id="delete-zone">
+      <button class="btn danger-light" type="button" id="btn-delete">🗑️ Xoá bé</button>
+      <div class="delete-confirm" id="delete-confirm" hidden>
+        <p>Xoá bé <b id="delete-name"></b>?<br>Toàn bộ sao và tiến độ sẽ mất hết.</p>
+        <button class="btn white" type="button" id="btn-delete-no">Không xoá</button>
+        <button class="btn danger" type="button" id="btn-delete-yes">Xoá hẳn</button>
+      </div>
+    </div>
+  </form>
+  </div>
+</section>
+
+<!-- 2. Level map -->
+<section class="screen" id="screen-map">
+  <div class="topbar">
+    <button class="round" id="btn-home" title="Đổi bé">🏠</button>
+    <span class="pill" id="map-who"></span>
+    <span class="pill right" id="map-stars"></span>
+  </div>
+  <div id="stages"></div>
+</section>
+
+<!-- 3. Puppy puzzles -->
+<section class="screen" id="screen-coding">
+  <div class="topbar">
+    <button class="round" id="btn-coding-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="coding-title"></span>
+    <span class="pill right" id="coding-who"></span>
+  </div>
+  <p class="say" id="coding-say"></p>
+  <div class="map-box"><div class="map" id="coding-map"></div></div>
+  <div class="prog-box">
+    <div class="prog-title"><b>Lời dặn Cún</b><small id="coding-count"></small></div>
+    <div id="coding-program"></div>
+  </div>
+  <div class="tools">
+    <div id="coding-palette"></div>
+    <div class="row">
+      <button class="btn white" id="coding-clear">🗑️ Xoá hết</button>
+      <button class="btn green" id="coding-run">▶ Chạy</button>
+    </div>
+  </div>
+</section>
+
+<div class="win" id="win" hidden>
+  <div class="result">
+    <div class="big-stars" id="win-stars"></div>
+    <p class="praise" id="win-praise"></p>
+    <p class="win-text" id="win-text"></p>
+    <div class="newbadge" id="win-badge" hidden></div>
+    <div class="actions">
+      <button class="btn white" id="win-map">🗺️ Bản đồ</button>
+      <button class="btn white" id="win-again">🔁 Chơi lại</button>
+      <button class="btn green" id="win-next">Màn tiếp ▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/coding-data.js"></script>
+<script src="js/coding.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
