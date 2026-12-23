@@ -67,6 +67,7 @@ var App = (function () {
     { id: 'veg', name: 'Vườn Rau Của Cún', sub: 'Mỗi hàng, mỗi cột, mỗi luống đủ các loại rau', icon: '🥕', stages: GARDEN_STAGES, start: startGarden },
     { id: 'bal', name: 'Cân Của Cún', sub: 'Bên nào nặng hơn? Đặt sao cho cân bằng?', icon: '⚖️', stages: SCALE_STAGES, start: startScale },
     { id: 'mir', name: 'Cún Soi Gương', sub: 'Xếp khối cho giống hệt hình trong gương', icon: '🪞', stages: MIRROR_STAGES, start: startMirror },
+    { id: 'bead', name: 'Chuỗi Hạt Của Cún', sub: 'Tìm quy luật, chọn hạt còn thiếu', icon: '📿', stages: BEAD_STAGES, start: startBead },
     { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
   ];
   var game = GAMES[0]; // the game being played
@@ -118,6 +119,7 @@ var App = (function () {
     Garden.stop();
     Scale.stop();
     Mirror.stop();
+    Bead.stop();
     $('win').hidden = true;
   }
   function show(id) {
@@ -318,6 +320,13 @@ var App = (function () {
     Mirror.start(level, { onSound: Sound.play, onWin: showWin });
   }
 
+  function startBead(level, p) {
+    $('bead-title').textContent = level.title;
+    $('bead-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-bead');
+    Bead.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
   // r: { level, stars, text, ok: praise for one star (optional) }
   function showWin(r) {
     var p = kid(), won = award(p, r.level, r.stars);
@@ -356,6 +365,7 @@ var App = (function () {
     $('btn-garden-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-scale-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-mirror-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-bead-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();
   }

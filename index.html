@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/garden.css">
   <link rel="stylesheet" href="css/scale.css">
   <link rel="stylesheet" href="css/mirror.css">
+  <link rel="stylesheet" href="css/bead.css">
 </head>
 <body>
 
@@ -139,6 +140,25 @@
   </div>
 </section>
 
+<!-- 8. Bead puzzles -->
+<section class="screen" id="screen-bead">
+  <div class="topbar">
+    <button class="round" id="btn-bead-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="bead-title"></span>
+    <span class="pill right" id="bead-who"></span>
+  </div>
+  <p class="say" id="bead-say"></p>
+  <div class="map-box"><div class="map" id="bead-map"></div></div>
+  <div class="basket">
+    <div class="prog-title"><b>Khay hạt</b><small>đặt vào vòng cam</small></div>
+    <div id="bead-tray"></div>
+    <div class="row">
+      <button class="btn white" id="bead-clear">↺ Làm lại</button>
+      <button class="btn green" id="bead-check">🧵 Xâu thử</button>
+    </div>
+  </div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -166,6 +186,9 @@
 <script src="js/mirror-data.js"></script>
 <script src="js/mirror3d.js"></script>
 <script src="js/mirror.js"></script>
+<script src="js/bead-data.js"></script>
+<script src="js/bead3d.js"></script>
+<script src="js/bead.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

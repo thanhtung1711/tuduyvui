@@ -1,0 +1,26 @@
+/* Bead puzzles: string of beads on one side, tray of beads on the other.
+   .say, .map-box and .map come from coding.css; .basket, .veg and .row from garden.css. */
+#screen-bead.on { display: grid; overflow: hidden; gap: 12px; padding: 12px 16px;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 32%);
+  grid-template-areas: 'top top' 'say basket' 'map basket'; }
+#screen-bead .topbar { grid-area: top; margin: 0; }
+#bead-tray { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 10px; }
+#bead-tray .veg { background: #eef3fb; }
+
+/* A bead drawn with CSS, only where 3D cannot be drawn */
+.bead-pic { display: inline-block; width: 44px; height: 44px; margin: 8px; background: var(--c); }
+.bead-pic.s-o { border-radius: 50%; }
+.bead-pic.s-c { border-radius: 6px; }
+.bead-pic.s-t { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.map.bead-flat { gap: 4px; background: none; }
+.bead-cell { border: 0; border-radius: 14px; background: #dfe7f2; padding: 0; font-size: calc(var(--s) * .5); font-weight: 800;
+  color: #e08a1a; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bead-cell .bead-pic { width: 62%; height: 62%; margin: 0; }
+.bead-cell.ask { background: #fff3dc; }
+.bead-cell.sel { outline: 5px solid #ff9f1c; outline-offset: -5px; }
+.bead-cell.bad { background: #ffb3b3; }
+
+@media (max-width: 900px) {
+  #screen-bead.on { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'say' 'map' 'basket'; }
+  #bead-tray .veg { min-height: 72px; }
+}
