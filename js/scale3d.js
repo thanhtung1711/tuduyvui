@@ -88,6 +88,7 @@ var Scale3D = (function () {
     var made = Stage3D.make(true);
     made.parts = makeParts();
     Stage3D.buddy(made).root.rotation.y = -0.5; // looks at the child, a little towards the scales
+    Stage3D.wire(made, {}); // nothing to tap, but the zoomed picture can be slid
     return made;
   }
 

@@ -1,0 +1,37 @@
+/* Box puzzles: pile of boxes on one side, choices or pictures to build on the other.
+   .say, .map-box, .map and .map-hint come from coding.css; .basket, .veg and .row from garden.css. */
+#screen-box.on { display: grid; overflow: hidden; gap: 12px; padding: 12px 16px;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 32%);
+  grid-template-areas: 'top top' 'say basket' 'map basket'; }
+#screen-box .topbar { grid-area: top; margin: 0; }
+#box-panel .veg { background: #eef3fb; }
+#box-panel .veg.on { outline: 5px solid #ff9f1c; outline-offset: -2px; background: #fff7d6; }
+.box-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.box-options .num { font-size: 52px; font-weight: 800; line-height: 1.2; color: #1f2a44; }
+.box-tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.box-tools .veg { min-height: 84px; }
+.box-goals { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.box-goal { flex: 1; min-width: 96px; background: #eef3fb; border-radius: 16px; padding: 10px 6px 6px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 6px; font-size: 15px; line-height: 1.15; text-align: center; }
+
+/* Flat picture of a view: squares on a grid */
+.box-view { --q: 24px; display: inline-grid; grid-template-columns: repeat(var(--cols), var(--q)); grid-auto-rows: var(--q); gap: 2px;
+  padding: 4px; border-bottom: 4px solid #8a5a33; }
+.box-view.top { border: 3px dashed #b9c6d8; border-radius: 6px; }
+.box-view i { border-radius: 3px; }
+.box-view i.on { background: #e9a964; box-shadow: inset 0 0 0 2px #8a5a33; }
+.box-view.top i:not(.on) { background: #fff; }
+.box-options .box-view { --q: 28px; margin: 6px 0; }
+
+/* Flat yard, only where 3D cannot be drawn: the pile from above, numbers of boxes */
+.map.box-flat { gap: 4px; background: none; }
+.box-cell { border: 2px solid #8a5a33; border-radius: 8px; background: #fff3dc; font-size: calc(var(--s) * .5); font-weight: 800; color: #8a5a33; cursor: pointer; }
+
+@media (max-width: 900px) {
+  #screen-box.on { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'say' 'map' 'basket'; }
+  .box-options { grid-template-columns: repeat(4, 1fr); }
+  .box-options .num { font-size: 40px; }
+  .box-tools .veg { min-height: 64px; }
+  .box-view { --q: 18px; }
+  .box-options .box-view { --q: 20px; }
+}
