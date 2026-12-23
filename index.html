@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/coding.css">
   <link rel="stylesheet" href="css/garden.css">
   <link rel="stylesheet" href="css/scale.css">
+  <link rel="stylesheet" href="css/mirror.css">
 </head>
 <body>
 
@@ -119,6 +120,25 @@
   <div class="basket" id="scale-panel"></div>
 </section>
 
+<!-- 7. Mirror puzzles -->
+<section class="screen" id="screen-mirror">
+  <div class="topbar">
+    <button class="round" id="btn-mirror-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="mirror-title"></span>
+    <span class="pill right" id="mirror-who"></span>
+  </div>
+  <p class="say" id="mirror-say"></p>
+  <div class="map-box"><div class="map" id="mirror-map"></div></div>
+  <div class="basket">
+    <div class="prog-title"><b>Khay khối</b><small>chọn khối, rồi chạm ô</small></div>
+    <div id="mirror-tray"></div>
+    <div class="row">
+      <button class="btn white" id="mirror-clear">↺ Làm lại</button>
+      <button class="btn green" id="mirror-check">🪞 Soi gương</button>
+    </div>
+  </div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -143,6 +163,9 @@
 <script src="js/scale-data.js"></script>
 <script src="js/scale3d.js"></script>
 <script src="js/scale.js"></script>
+<script src="js/mirror-data.js"></script>
+<script src="js/mirror3d.js"></script>
+<script src="js/mirror.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

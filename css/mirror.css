@@ -1,0 +1,19 @@
+/* Mirror puzzles: picture on one side, tray of blocks on the other.
+   .say, .map-box and .map come from coding.css; .basket, .veg, .row and .bed from garden.css. */
+#screen-mirror.on { display: grid; overflow: hidden; gap: 12px; padding: 12px 16px;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 32%);
+  grid-template-areas: 'top top' 'say basket' 'map basket'; }
+#screen-mirror .topbar { grid-area: top; margin: 0; }
+#mirror-tray { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#mirror-tray .veg.on { outline: 5px solid #ff9f1c; outline-offset: -2px; background: #fff7d6; }
+/* Flat picture, only where 3D cannot be drawn */
+.bed.tile2 { background: #fff3dc; border-color: #c9d3e0; }
+.bed.tile2.given { background: #dfe7f2; }
+.bed.tile2.bad { background: #ffb3b3; }
+.bed.tile2.bt { border-top-color: #4a9fe0; }
+.bed.tile2.bl { border-left-color: #4a9fe0; }
+
+@media (max-width: 900px) {
+  #screen-mirror.on { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'say' 'map' 'basket'; }
+  #mirror-tray { grid-template-columns: repeat(5, 1fr); }
+}

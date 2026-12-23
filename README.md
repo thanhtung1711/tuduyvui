@@ -11,6 +11,9 @@ luống đủ các loại rau. 3 chặng, 15 màn: vườn 4x4 rồi vườn 6x6
 **Cân Của Cún:** cân thăng bằng — tìm hộp nặng nhất, rồi đặt rau lên đĩa sao cho
 cân bằng. 3 chặng, 15 màn: nặng hay nhẹ, cho cân bằng, đổi qua đổi lại.
 
+**Cún Soi Gương:** đối xứng — xếp khối cho giống hệt hình trong gương. 3 chặng,
+25 màn: gương đứng, gương nằm, hai gương.
+
 ## Chạy
 
 Mở `index.html` bằng trình duyệt (máy tính hoặc tablet).

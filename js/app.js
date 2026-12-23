@@ -38,7 +38,7 @@ var App = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
-  var PICTURES = FACES.concat(['🥕', '⚖️']); // emoji with a picture in assets/images/emoji/
+  var PICTURES = FACES.concat(['🥕', '⚖️', '🪞']); // emoji with a picture in assets/images/emoji/
   // Picture of a face; an old profile may have a face without picture: show the emoji itself.
   function faceHtml(f) {
     if (PICTURES.indexOf(f) < 0) return esc(f);
@@ -66,6 +66,7 @@ var App = (function () {
     { id: 'pup', name: 'Cún Con Về Nhà', sub: 'Xếp khối lệnh, dặn Cún về nhà', icon: '🐶', stages: CODING_STAGES, start: startCoding },
     { id: 'veg', name: 'Vườn Rau Của Cún', sub: 'Mỗi hàng, mỗi cột, mỗi luống đủ các loại rau', icon: '🥕', stages: GARDEN_STAGES, start: startGarden },
     { id: 'bal', name: 'Cân Của Cún', sub: 'Bên nào nặng hơn? Đặt sao cho cân bằng?', icon: '⚖️', stages: SCALE_STAGES, start: startScale },
+    { id: 'mir', name: 'Cún Soi Gương', sub: 'Xếp khối cho giống hệt hình trong gương', icon: '🪞', stages: MIRROR_STAGES, start: startMirror },
     { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
   ];
   var game = GAMES[0]; // the game being played
@@ -116,6 +117,7 @@ var App = (function () {
     Coding.stop();
     Garden.stop();
     Scale.stop();
+    Mirror.stop();
     $('win').hidden = true;
   }
   function show(id) {
@@ -309,6 +311,13 @@ var App = (function () {
     Scale.start(level, { onSound: Sound.play, onWin: showWin });
   }
 
+  function startMirror(level, p) {
+    $('mirror-title').textContent = level.title;
+    $('mirror-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-mirror');
+    Mirror.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
   // r: { level, stars, text, ok: praise for one star (optional) }
   function showWin(r) {
     var p = kid(), won = award(p, r.level, r.stars);
@@ -346,6 +355,7 @@ var App = (function () {
     $('btn-coding-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-garden-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-scale-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-mirror-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();
   }
