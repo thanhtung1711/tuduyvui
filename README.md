@@ -2,7 +2,7 @@
 
 Trò chơi luyện tư duy logic cho trẻ tiểu học, chạy thẳng trên trình duyệt.
 
-**Cún con tìm đường về nhà:** xếp khối lệnh để dặn Cún về nhà và nhặt xương.
+**Cún Con Về Nhà:** xếp khối lệnh để dặn Cún về nhà và nhặt xương.
 3 chặng, 15 màn: đi và rẽ, lặp lại, nếu gặp cây.
 
 ## Chạy

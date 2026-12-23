@@ -16,7 +16,8 @@ var Coding = (function () {
   var REST_MS = 350; // stands still before the next block starts
   var MAX_STEPS = 400;
 
-  // Puppy seen from above, looking up; turned with CSS rotate.
+  // Flat puppy seen from above, looking up; turned with CSS rotate. The flat map and puppy are
+  // shown only where the 3D ones (js/pup3d.js) cannot be drawn.
   var PUPPY = '<svg viewBox="0 0 100 100">' +
     '<path class="tail" d="M50 84 Q50 97 60 97" fill="none" stroke="#b9713a" stroke-width="7" stroke-linecap="round"/>' +
     '<g fill="#f3c998"><ellipse cx="31" cy="55" rx="6" ry="8"/><ellipse cx="69" cy="55" rx="6" ry="8"/>' +
@@ -31,7 +32,7 @@ var Coding = (function () {
 
   var el = {}, cb = {};
   var level, grid, program, target; // target: list that receives the next block
-  var pup, bones, running = false, runId = 0;
+  var pup, bones, running = false, runId = 0, is3d = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -52,6 +53,9 @@ var Coding = (function () {
   }
 
   function drawMap() {
+    is3d = Pup3D.attach(el.map, grid);
+    el.map.classList.toggle('is-3d', is3d);
+    if (is3d) return drawPup(false);
     var cols = grid[0].length;
     el.map.style.setProperty('--cols', cols);
     el.map.style.setProperty('--rows', grid.length);
@@ -69,6 +73,10 @@ var Coding = (function () {
   }
 
   function drawPup(animate) {
+    if (is3d) {
+      Pup3D.place(pup.c, pup.r, pup.angle, animate ? MOVE_MS : 0);
+      return Pup3D.bones(bones);
+    }
     el.pup.style.transition = animate ? '' : 'none';
     el.pup.style.transform = 'translate(' + pup.c * 100 + '%,' + pup.r * 100 + '%) rotate(' + pup.angle + 'deg)';
     if (!animate) el.pup.getBoundingClientRect(); // apply before transitions return
@@ -238,13 +246,14 @@ var Coding = (function () {
   async function run() {
     if (running) { stop(); putPupBack(); return; }
     if (!countBlocks(program)) return say('Chọn vài khối lệnh trước đã nhé!', 'soft');
-    var id = ++runId, count = 0;
+    var id = ++runId, count = 0, gotBone;
     putPupBack();
     setRunning(true);
     say('Cún đang chạy...');
     for (var node of steps(program)) {
       if (++count > MAX_STEPS) break;
       light(node);
+      gotBone = false;
       if (node.type === 'left' || node.type === 'right') {
         var t = node.type === 'left' ? -1 : 1;
         pup.dir = (pup.dir + t + 4) % 4;
@@ -252,23 +261,25 @@ var Coding = (function () {
         cb.onSound('good');
       } else if (node.type === 'forward') {
         if (treeAhead()) {
-          el.pup.classList.add('bump');
+          if (is3d) Pup3D.act('bump'); else el.pup.classList.add('bump');
           await wait(MOVE_MS);
           if (id !== runId) return;
-          el.pup.classList.remove('bump');
+          if (!is3d) el.pup.classList.remove('bump');
           setRunning(false); // the block that hit the tree stays lit
           return say('Ối, có cây chắn đường! Sửa lại khối đang sáng nhé.', 'soft');
         }
         pup.r += MOVES[pup.dir][0];
         pup.c += MOVES[pup.dir][1];
         var at = pup.r + ',' + pup.c;
-        cb.onSound(bones[at] ? 'item' : 'good');
+        gotBone = bones[at];
+        cb.onSound(gotBone ? 'item' : 'good');
         delete bones[at];
       }
       drawPup(true);
       await wait(MOVE_MS);
       if (id !== runId) return;
       light(null); // the frame is on only while the puppy does this block
+      if (gotBone && is3d) Pup3D.act('happy');
       await wait(REST_MS);
       if (id !== runId) return;
       if (grid[pup.r][pup.c] === 'G' && !Object.keys(bones).length) return win();
@@ -284,6 +295,7 @@ var Coding = (function () {
     var n = countBlocks(program);
     var stars = n <= level.best ? 3 : n <= level.best + 2 ? 2 : 1;
     say('Cún về tới nhà rồi!');
+    if (is3d) Pup3D.act('celebrate');
     cb.onWin({ level: level, stars: stars, blocks: n });
   }
 

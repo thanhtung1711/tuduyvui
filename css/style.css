@@ -74,7 +74,22 @@ h2 { font-size: 26px; margin: 6px 0; }
 .round { width: 64px; height: 64px; flex: none; border-radius: 50%; border: 0; background: #fff; font-size: 28px;
   cursor: pointer; box-shadow: 0 4px 0 #c5dcef; }
 
-/* ---------- 2. Level map ---------- */
+/* ---------- 2. Games ---------- */
+#screen-games > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.games { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.game { width: 280px; background: #fff; border: 0; border-radius: 24px; padding: 18px; text-align: center;
+  box-shadow: 0 6px 0 #c5dcef; cursor: pointer; transition: transform .18s ease; }
+.game:hover { transform: translateY(-4px); }
+.game:active { transform: translateY(2px); }
+.game .face { font-size: 100px; line-height: 1.1; }
+.game .name { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.game .meta { font-size: 18px; color: #6a7a99; line-height: 1.25; margin-top: 4px; }
+.game .got { font-size: 20px; font-weight: 700; margin-top: 8px; }
+.game.soon { border: 4px dashed #9fc3e0; box-shadow: none; background: transparent; color: #4a7aa0; cursor: default; }
+.game.soon:hover { transform: none; }
+.game.soon .face { font-size: 72px; opacity: .7; }
+
+/* ---------- 3. Level map ---------- */
 #screen-map > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
 .stage { background: #fff; border-radius: 24px; padding: 14px 20px; margin-bottom: 16px; box-shadow: 0 6px 0 #c5dcef; }
 .stage h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -98,7 +113,7 @@ h2 { font-size: 26px; margin: 6px 0; }
 
 @keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.94); } }
 
-/* ---------- 3. Win box ---------- */
+/* ---------- 4. Win box ---------- */
 .result { max-width: 640px; margin: 10px auto; background: #fff; border-radius: 30px; padding: 24px; text-align: center;
   box-shadow: 0 8px 0 #c5dcef; }
 .result { animation: pop-in .45s cubic-bezier(.3,1.4,.5,1); }

@@ -57,20 +57,33 @@ var App = (function () {
     return data.profiles.filter(function (p) { return p.id === data.current; })[0] || null;
   }
 
-  // ---------- lessons ----------
-  // All levels, in playing order.
-  function allLessons() {
+  // ---------- games and lessons ----------
+  // The games on the "choose a game" screen. A game has stages of lessons and a start(lesson, kid)
+  // that opens its play screen; one without stages is shown as "coming soon".
+  // Lesson ids are unique across games: all stars are kept together in profile.stars.
+  var GAMES = [
+    { id: 'pup', name: 'Cún Con Về Nhà', sub: 'Xếp khối lệnh, dặn Cún về nhà', icon: '🐶', stages: CODING_STAGES, start: startCoding },
+    { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
+  ];
+  var game = GAMES[0]; // the game being played
+
+  // All levels of a game, in playing order.
+  function lessonsOf(g) {
     var list = [];
-    CODING_STAGES.forEach(function (s) { list = list.concat(s.lessons); });
+    g.stages.forEach(function (s) { list = list.concat(s.lessons); });
     return list;
   }
+  function allLessons() { return lessonsOf(game); }
   function starsOf(p, lessonId) { return (p.stars && p.stars[lessonId]) || 0; }
   function isUnlocked(p, lesson) {
     var list = allLessons(), i = list.indexOf(lesson);
     return p.openAll || i === 0 || starsOf(p, lesson.id) >= 1 || starsOf(p, list[i - 1].id) >= 1;
   }
+  function gameStars(p, g) {
+    return lessonsOf(g).reduce(function (n, l) { return n + starsOf(p, l.id); }, 0);
+  }
   function totalStars(p) {
-    return allLessons().reduce(function (n, l) { return n + starsOf(p, l.id); }, 0);
+    return GAMES.reduce(function (n, g) { return n + gameStars(p, g); }, 0);
   }
   function stageDone(p, stage) {
     return stage.lessons.length > 0 && stage.lessons.every(function (l) { return starsOf(p, l.id) >= 1; });
@@ -84,7 +97,7 @@ var App = (function () {
   // Save the stars of a finished lesson. Returns the badge won now (a stage)
   // and the next lesson.
   function award(p, lesson, n) {
-    var stage = CODING_STAGES.filter(function (s) { return s.lessons.indexOf(lesson) >= 0; })[0];
+    var stage = game.stages.filter(function (s) { return s.lessons.indexOf(lesson) >= 0; })[0];
     var had = stageDone(p, stage);
     if (n > starsOf(p, lesson.id)) p.stars[lesson.id] = n;
     save();
@@ -119,7 +132,7 @@ var App = (function () {
     html += '<button class="kid add" id="add-kid"><div class="face">➕</div><div class="name">Thêm bé</div></button>';
     $('kids').innerHTML = html;
     $('kids').querySelectorAll('.kid[data-id]').forEach(function (b) {
-      b.onclick = function () { Sound.play('click'); data.current = b.dataset.id; save(); showMap(); };
+      b.onclick = function () { Sound.play('click'); data.current = b.dataset.id; save(); showGames(); };
     });
     $('kids').querySelectorAll('[data-edit]').forEach(function (b) {
       b.onclick = function () { Sound.play('click'); openForm(findKid(b.dataset.edit)); };
@@ -193,7 +206,7 @@ var App = (function () {
     data.current = p.id;
     save();
     Sound.play('item');
-    showMap();
+    showGames();
   }
 
   function deleteKid() {
@@ -205,15 +218,35 @@ var App = (function () {
     showProfiles();
   }
 
+  function showGames() {
+    stopGames();
+    var p = kid();
+    if (!p) return showProfiles();
+    $('games-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    $('games-stars').textContent = '⭐ ' + totalStars(p);
+    $('games').innerHTML = GAMES.map(function (g, i) {
+      var soon = !g.stages.length;
+      return '<button class="game' + (soon ? ' soon' : '') + '" data-i="' + i + '"' + (soon ? ' disabled' : '') + '>' +
+        '<div class="face">' + faceHtml(g.icon) + '</div><div class="name">' + esc(g.name) + '</div>' +
+        '<div class="meta">' + esc(g.sub) + '</div>' +
+        (soon ? '' : '<div class="got">⭐ ' + gameStars(p, g) + ' / ' + lessonsOf(g).length * 3 + '</div>') + '</button>';
+    }).join('');
+    $('games').querySelectorAll('.game:not([disabled])').forEach(function (b) {
+      b.onclick = function () { Sound.play('click'); game = GAMES[b.dataset.i]; showMap(); };
+    });
+    show('screen-games');
+  }
+
   function showMap() {
     stopGames();
     var p = kid();
     if (!p) return showProfiles();
+    $('map-game').textContent = game.name;
     $('map-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
-    $('map-stars').textContent = '⭐ ' + totalStars(p);
+    $('map-stars').textContent = '⭐ ' + gameStars(p, game);
     var html = '';
     var hasNow = false; // only the first lesson without stars glows
-    CODING_STAGES.forEach(function (s, si) {
+    game.stages.forEach(function (s, si) {
       var soon = !s.lessons.length;
       html += '<div class="stage' + (soon ? ' locked' : '') + '"><h2>' +
         '<span class="badge' + (stageDone(p, s) ? ' got' : '') + '">' + s.icon + '</span>' +
@@ -243,9 +276,11 @@ var App = (function () {
   }
 
   function startLesson(id) {
-    var p = kid();
-    var level = allLessons().filter(function (l) { return l.id === id; })[0];
     $('win').hidden = true;
+    game.start(allLessons().filter(function (l) { return l.id === id; })[0], kid());
+  }
+
+  function startCoding(level, p) {
     $('coding-title').textContent = level.title;
     $('coding-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
     show('screen-coding');
@@ -285,6 +320,7 @@ var App = (function () {
     };
     $('btn-delete-yes').onclick = deleteKid;
     $('btn-home').onclick = function () { Sound.play('click'); showProfiles(); };
+    $('btn-map-back').onclick = function () { Sound.play('click'); showGames(); };
     $('btn-coding-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();

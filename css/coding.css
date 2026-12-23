@@ -8,7 +8,7 @@
   min-height: 68px; display: flex; align-items: center; box-shadow: 0 4px 0 #c5dcef; }
 .say.oops { background: #fff7d6; box-shadow: 0 4px 0 #ffd23f; }
 
-.map-box { grid-area: map; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.map-box { grid-area: map; min-height: 0; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .map { --s: min(calc(100cqw / var(--cols)), calc(100cqh / var(--rows)), 110px); position: relative; display: grid;
   grid-template-columns: repeat(var(--cols), var(--s)); grid-auto-rows: var(--s); border-radius: 20px; overflow: hidden; }
 .cell { display: flex; align-items: center; justify-content: center; font-size: calc(var(--s) * .66); line-height: 1; }
@@ -18,6 +18,11 @@
 .bone.taken { opacity: 0; transform: translateY(-60%) scale(1.5); }
 .pup { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transition: transform var(--move) cubic-bezier(.3, .6, .5, 1); }
 .pup svg { width: 100%; height: 100%; display: block; }
+/* 3D map (js/pup3d.js): one canvas fills the box; the flat cells and puppy are not made */
+.map.is-3d { display: block; flex: 1; min-height: 0; width: 100%; border-radius: 0; overflow: visible; }
+.pup3d { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.map-hint { display: none; margin: 2px 0 0; font-size: 16px; color: #6a7a99; }
+.map.is-3d + .map-hint { display: block; }
 /* Shows where the puppy is looking; it turns with the puppy. */
 .nose-arrow { position: absolute; left: 34%; top: -21%; width: 32%; height: 19%; background: #ff6b35;
   clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); }
