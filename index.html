@@ -6,6 +6,7 @@
   <title>Tư Duy Vui</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/coding.css">
+  <link rel="stylesheet" href="css/garden.css">
 </head>
 <body>
 
@@ -86,6 +87,25 @@
   </div>
 </section>
 
+<!-- 5. Garden puzzles -->
+<section class="screen" id="screen-garden">
+  <div class="topbar">
+    <button class="round" id="btn-garden-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="garden-title"></span>
+    <span class="pill right" id="garden-who"></span>
+  </div>
+  <p class="say" id="garden-say"></p>
+  <div class="map-box"><div class="map" id="garden-map"></div><p class="map-hint">Vuốt ngang để xoay góc nhìn</p></div>
+  <div class="basket">
+    <div class="prog-title"><b>Giỏ rau</b><small id="garden-left"></small></div>
+    <div id="garden-basket"></div>
+    <div class="row">
+      <button class="btn white" id="garden-hint">💡 Gợi ý</button>
+      <button class="btn white" id="garden-clear">↺ Làm lại</button>
+    </div>
+  </div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -104,6 +124,9 @@
 <script src="assets/lib/three.min.js"></script>
 <script src="js/pup3d.js"></script>
 <script src="js/coding.js"></script>
+<script src="js/garden-data.js"></script>
+<script src="js/garden3d.js"></script>
+<script src="js/garden.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

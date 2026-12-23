@@ -1,6 +1,6 @@
 # Credits — nguồn tài nguyên (assets)
 
-## Hình đại diện của bé — `images/emoji/`
+## Hình đại diện của bé, hình thẻ trò chơi — `images/emoji/`
 - **Microsoft Fluent Emoji** (kiểu *Color*, SVG)
 - Nguồn: https://github.com/microsoft/fluentui-emoji
 - Giấy phép: **MIT License** — Copyright (c) Microsoft Corporation.

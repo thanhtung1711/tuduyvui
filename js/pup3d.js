@@ -10,6 +10,7 @@
 //                                    ms > 0 walks or turns there from the last place
 // Pup3D.bones(left)                  which bones are still there: { 'row,col': true }
 // Pup3D.act(name)                    'bump' | 'happy' | 'celebrate'
+// Pup3D.build() / Pup3D.pose(...)    the puppy alone, for other games
 var Pup3D = (function () {
   var ACTIONS = { bump: 0.9, happy: 0.35, celebrate: 2.2 }; // seconds
   var T = 2;                           // one cell, in the puppy's units
@@ -109,9 +110,9 @@ var Pup3D = (function () {
     // Orange arrow on the ground in front of the puppy: shows where it is looking
     var arrow = new THREE.BufferGeometry();
     arrow.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 1.42, 0.3, 0, 0.98, 0, 0, 1.1, 0, 0, 1.42, 0, 0, 1.1, -0.3, 0, 0.98], 3));
-    add(arrow, new THREE.MeshBasicMaterial({ color: 0xff6b35, side: THREE.DoubleSide }), 0, 0.03, 0, root);
+    var nose = add(arrow, new THREE.MeshBasicMaterial({ color: 0xff6b35, side: THREE.DoubleSide }), 0, 0.03, 0, root);
 
-    return { root: root, parts: { rig: rig, body: body, collar: collar, head: head, eyes: eyes, ears: ears, legs: legs, tail: tail, tongue: tongue, shadow: shadow } };
+    return { root: root, parts: { rig: rig, body: body, collar: collar, head: head, eyes: eyes, ears: ears, legs: legs, tail: tail, tongue: tongue, shadow: shadow, arrow: nose } };
   }
 
   function ease(p) { return p * p * (3 - 2 * p); }
@@ -148,6 +149,13 @@ var Pup3D = (function () {
       earLift = swell * 0.7;
       headX = -swell * 0.2;
       wagSpeed = 22; wagSize = 0.7; tongueOut = true;
+    } else if (name === 'no') {
+      headY = Math.sin(p * Math.PI * 6) * 0.4 * swell;
+      earLift = Math.abs(headY) * 1.4;
+      wagSize = 0.15;
+    } else if (name === 'think') {
+      headZ = swell * 0.38;
+      wagSpeed = 3; wagSize = 0.25;
     } else if (name === 'celebrate') {
       hop = Math.abs(Math.sin(p * Math.PI * 3)) * 0.6;
       spin = ease(p) * Math.PI * 4;
@@ -354,5 +362,6 @@ var Pup3D = (function () {
 
   function act(name) { action = { name: name, at: performance.now() }; }
 
-  return { attach: attach, place: place, bones: bones, act: act };
+  // build and pose: the puppy alone, for other games (js/garden3d.js)
+  return { attach: attach, place: place, bones: bones, act: act, build: build, pose: pose };
 })();

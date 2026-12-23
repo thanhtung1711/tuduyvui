@@ -38,9 +38,10 @@ var App = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
+  var PICTURES = FACES.concat(['🥕']); // emoji with a picture in assets/images/emoji/
   // Picture of a face; an old profile may have a face without picture: show the emoji itself.
   function faceHtml(f) {
-    if (FACES.indexOf(f) < 0) return esc(f);
+    if (PICTURES.indexOf(f) < 0) return esc(f);
     return '<img class="face-img" src="assets/images/emoji/' + f.codePointAt(0).toString(16) + '.svg" alt="' + f + '" draggable="false">';
   }
 
@@ -63,6 +64,7 @@ var App = (function () {
   // Lesson ids are unique across games: all stars are kept together in profile.stars.
   var GAMES = [
     { id: 'pup', name: 'Cún Con Về Nhà', sub: 'Xếp khối lệnh, dặn Cún về nhà', icon: '🐶', stages: CODING_STAGES, start: startCoding },
+    { id: 'veg', name: 'Vườn Rau Của Cún', sub: 'Mỗi hàng, mỗi cột, mỗi luống đủ các loại rau', icon: '🥕', stages: GARDEN_STAGES, start: startGarden },
     { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
   ];
   var game = GAMES[0]; // the game being played
@@ -111,6 +113,7 @@ var App = (function () {
   // ---------- screens ----------
   function stopGames() {
     Coding.stop();
+    Garden.stop();
     $('win').hidden = true;
   }
   function show(id) {
@@ -284,15 +287,25 @@ var App = (function () {
     $('coding-title').textContent = level.title;
     $('coding-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
     show('screen-coding');
-    Coding.start(level, { onSound: Sound.play, onWin: showWin });
+    Coding.start(level, { onSound: Sound.play, onWin: function (r) {
+      showWin({ level: r.level, stars: r.stars, ok: 'Về tới nhà rồi', text: 'Con dùng ' + r.blocks + ' khối. ' +
+        (r.stars < 3 ? 'Thử xem có cách nào dùng ít khối hơn không?' : 'Gọn nhất rồi đó!') });
+    } });
   }
 
+  function startGarden(level, p) {
+    $('garden-title').textContent = level.title;
+    $('garden-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-garden');
+    Garden.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
+  // r: { level, stars, text, ok: praise for one star (optional) }
   function showWin(r) {
     var p = kid(), won = award(p, r.level, r.stars);
     $('win-stars').innerHTML = stars(r.stars);
-    $('win-praise').textContent = ['', 'Về tới nhà rồi', 'Giỏi lắm', 'Tuyệt vời'][r.stars] + ', ' + p.name + '!';
-    $('win-text').textContent = 'Con dùng ' + r.blocks + ' khối. ' +
-      (r.stars < 3 ? 'Thử xem có cách nào dùng ít khối hơn không?' : 'Gọn nhất rồi đó!');
+    $('win-praise').textContent = ['', r.ok || 'Xong rồi', 'Giỏi lắm', 'Tuyệt vời'][r.stars] + ', ' + p.name + '!';
+    $('win-text').textContent = r.text;
     $('win-badge').hidden = !won.badge;
     $('win-badge').innerHTML = won.badge ? badgeHtml(won.badge) : '';
     $('win-next').hidden = !won.next;
@@ -322,6 +335,7 @@ var App = (function () {
     $('btn-home').onclick = function () { Sound.play('click'); showProfiles(); };
     $('btn-map-back').onclick = function () { Sound.play('click'); showGames(); };
     $('btn-coding-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-garden-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();
   }
