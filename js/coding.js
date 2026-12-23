@@ -14,6 +14,7 @@ var Coding = (function () {
   var MOVES = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // [row, column]
   var MOVE_MS = 550; // one step or turn of the puppy
   var REST_MS = 350; // stands still before the next block starts
+  var WIN_WAIT_MS = 2300; // the puppy finishes its dance before the win box comes
   var MAX_STEPS = 400;
 
   // Flat puppy seen from above, looking up; turned with CSS rotate. The flat map and puppy are
@@ -266,7 +267,9 @@ var Coding = (function () {
           if (id !== runId) return;
           if (!is3d) el.pup.classList.remove('bump');
           setRunning(false); // the block that hit the tree stays lit
-          return say('Ối, có cây chắn đường! Sửa lại khối đang sáng nhé.', 'soft');
+          var wall = is3d && Pup3D.house() === (pup.r + MOVES[pup.dir][0]) + ',' + (pup.c + MOVES[pup.dir][1]);
+          return say(wall ? 'Ối, đụng tường nhà rồi! Cún chỉ cần đứng ở ô vàng là về tới nhà. Sửa lại khối đang sáng nhé.'
+            : 'Ối, có cây chắn đường! Sửa lại khối đang sáng nhé.', 'soft');
         }
         pup.r += MOVES[pup.dir][0];
         pup.c += MOVES[pup.dir][1];
@@ -296,7 +299,10 @@ var Coding = (function () {
     var stars = n <= level.best ? 3 : n <= level.best + 2 ? 2 : 1;
     say('Cún về tới nhà rồi!');
     if (is3d) Pup3D.act('celebrate');
-    cb.onWin({ level: level, stars: stars, blocks: n });
+    var id = runId;
+    setTimeout(function () {
+      if (id === runId) cb.onWin({ level: level, stars: stars, blocks: n });
+    }, is3d ? WIN_WAIT_MS : 300);
   }
 
   // ---------- public ----------

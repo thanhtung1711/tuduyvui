@@ -18,18 +18,7 @@ var Garden3D = (function () {
   var ACTIONS = { happy: 0.5, no: 0.8, think: 1.6, celebrate: 2.2 }; // seconds
   var POP_MS = 320, DANCE_MS = 2600;
 
-  function add(geometry, material, x, y, z, parent) {
-    var m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  }
-  function group(x, y, z, parent) {
-    var g = new THREE.Group();
-    g.position.set(x, y, z);
-    parent.add(g);
-    return g;
-  }
+  var add = Stage3D.add, group = Stage3D.group;
   function matt(color, rough) { return new THREE.MeshStandardMaterial({ color: color, roughness: rough || 0.75 }); }
 
   function makeParts() {
@@ -133,123 +122,49 @@ var Garden3D = (function () {
 
   // ---------- stage: one canvas, moved into each new map ----------
   var stage = null, failed = false, plot = null, state = null, onTap = null, action = null, wonAt = 0;
-  var azimuth = AZIMUTH, refit = false, thumbs = [];
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var azimuth = AZIMUTH, thumbs = {};
+  var still = Stage3D.still;
 
-  function lights(scene) {
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2a8, 1.7));
-    var sun = new THREE.DirectionalLight(0xffffff, 2.0);
-    sun.position.set(4, 8, 6);
-    scene.add(sun);
-  }
-
+  // Tap a bed to choose it; drag sideways to walk the camera round the garden.
   function makeStage() {
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.domElement.className = 'pup3d';
-    var scene = new THREE.Scene();
-    lights(scene);
-    var buddy = Pup3D.build();
-    buddy.parts.arrow.visible = false;
-    buddy.root.rotation.y = -0.55; // looks at the child, a little towards the garden
-    scene.add(buddy.root);
-    var made = { renderer: renderer, scene: scene, camera: new THREE.PerspectiveCamera(30, 1, 0.5, 500), buddy: buddy,
-      parts: sharedParts(), ray: new THREE.Raycaster(), width: 0, height: 0, start: performance.now() };
-    wireInput(renderer.domElement);
+    var made = Stage3D.make(false);
+    made.parts = sharedParts();
+    Stage3D.buddy(made).root.rotation.y = -0.55; // looks at the child, a little towards the garden
+    Stage3D.wire(made, { slop: TAP_SLOP,
+      drag: function (pixels) { azimuth -= pixels * TURN_PER_PIXEL; made.refit = true; },
+      tap: function (e) {
+        var at = plot && onTap ? Stage3D.pick(made, e, plot.cells.map(function (cell) { return cell.group; }), 'cell') : undefined;
+        if (at !== undefined) onTap(at);
+      } });
     return made;
   }
 
-  // Small pictures of the vegetables for the basket, drawn once with the same renderer.
+  // Small pictures of the vegetables for the basket.
   function makeThumbs() {
-    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 50), v, veg;
-    lights(scene);
-    camera.position.set(1.1, 1.9, 3.1);
-    camera.lookAt(0, 0.68, 0);
-    stage.renderer.setSize(96, 96, false);
-    for (v = 1; v <= 6; v++) {
-      veg = makeVeg(v, stage.parts);
-      scene.add(veg);
-      stage.renderer.render(scene, camera);
-      thumbs[v] = stage.renderer.domElement.toDataURL('image/png');
-      scene.remove(veg);
-    }
-    stage.width = 0; // back to the size of the page on the next frame
-  }
-
-  // Tap a bed to choose it; drag sideways to walk the camera round the garden.
-  function wireInput(canvas) {
-    var down = null;
-    canvas.addEventListener('pointerdown', function (e) {
-      down = { x: e.clientX, y: e.clientY, last: e.clientX, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      if (Math.abs(e.clientX - down.x) > TAP_SLOP || Math.abs(e.clientY - down.y) > TAP_SLOP) down.moved = true;
-      if (down.moved) { azimuth -= (e.clientX - down.last) * TURN_PER_PIXEL; refit = true; }
-      down.last = e.clientX;
-    });
-    canvas.addEventListener('pointerup', function (e) {
-      var tap = down && !down.moved;
-      down = null;
-      if (!tap || !plot || !onTap) return;
-      var box = canvas.getBoundingClientRect(), hit, node;
-      stage.ray.setFromCamera(new THREE.Vector2((e.clientX - box.left) / box.width * 2 - 1, 1 - (e.clientY - box.top) / box.height * 2), stage.camera);
-      hit = stage.ray.intersectObjects(plot.cells.map(function (cell) { return cell.group; }), true)[0];
-      for (node = hit && hit.object; node; node = node.parent) {
-        if (node.userData.cell !== undefined) return onTap(node.userData.cell);
-      }
-    });
-    canvas.addEventListener('pointercancel', function () { down = null; });
+    thumbs = Stage3D.thumbs(stage, [1, 2, 3, 4, 5, 6], function (v) { return makeVeg(v, stage.parts); }, [1.1, 1.9, 3.1], 0.68);
   }
 
   // Zoom and centre the view so the whole garden just fills the canvas.
   function fitCamera() {
-    var cam = stage.camera, b = plot.box, v = new THREE.Vector3(), i, lo = [1, 1], hi = [-1, -1];
-    var cx = (b.x0 + b.x1) / 2, radius = 2.4 * Math.max(b.x1 - b.x0, b.z1 - b.z0);
-    cam.aspect = stage.width / stage.height;
-    cam.zoom = 1;
-    cam.clearViewOffset();
-    cam.position.set(cx + radius * Math.sin(azimuth) * Math.cos(ELEVATION), radius * Math.sin(ELEVATION),
-      radius * Math.cos(azimuth) * Math.cos(ELEVATION));
-    cam.lookAt(cx, 0.3, 0);
-    cam.updateProjectionMatrix();
-    cam.updateMatrixWorld();
-    for (i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.x1 : b.x0, i & 2 ? 1.7 : -1, i & 4 ? b.z1 : b.z0).project(cam);
-      lo = [Math.min(lo[0], v.x), Math.min(lo[1], v.y)];
-      hi = [Math.max(hi[0], v.x), Math.max(hi[1], v.y)];
-    }
-    cam.zoom = 1.94 / Math.max(hi[0] - lo[0], hi[1] - lo[1]);
-    cam.setViewOffset(stage.width, stage.height, cam.zoom * (lo[0] + hi[0]) / 4 * stage.width,
-      -cam.zoom * (lo[1] + hi[1]) / 4 * stage.height, stage.width, stage.height);
+    var b = plot.box, cx = (b.x0 + b.x1) / 2, radius = 2.4 * Math.max(b.x1 - b.x0, b.z1 - b.z0);
+    Stage3D.fit(stage, [cx + radius * Math.sin(azimuth) * Math.cos(ELEVATION), radius * Math.sin(ELEVATION),
+      radius * Math.cos(azimuth) * Math.cos(ELEVATION)], [cx, 0.3, 0], { x0: b.x0, x1: b.x1, y0: -1, y1: 1.7, z0: b.z0, z1: b.z1 });
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
-    var canvas = stage.renderer.domElement, w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || !plot || !state) return; // the garden screen is not showing
-    if (w !== stage.width || h !== stage.height) {
-      stage.width = w; stage.height = h;
-      stage.renderer.setSize(w, h, false);
-      refit = true;
-    }
-    if (refit) { fitCamera(); refit = false; }
+    if (!Stage3D.showing(stage) || !plot || !state) return; // the garden screen is not showing
+    if (stage.refit) fitCamera();
     var t = (now - stage.start) / 1000, dance = wonAt ? Math.max(0, 1 - (now - wonAt) / DANCE_MS) : 0;
     plot.cells.forEach(function (cell, i) {
       var q = cell.bornAt ? Math.min(1, (now - cell.bornAt) / POP_MS) : 1;
       // pops out of the ground, a little too far, then settles
-      cell.holder.scale.setScalar(1.15 * Math.max(0.01, 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2)));
+      cell.holder.scale.setScalar(1.15 * Stage3D.pop(q));
       cell.holder.rotation.z = state.bad[i] && !still ? Math.sin(t * 12) * 0.16 : 0;
       cell.holder.position.y = dance ? Math.abs(Math.sin(Math.max(0, (now - wonAt) / 1000 * 6 - cell.wave))) * 0.5 * dance : 0;
     });
     plot.frame.scale.setScalar(still ? 1 : 1 + Math.sin(t * 5) * 0.035);
-    var name = '', p = 0;
-    if (action) {
-      p = (now - action.at) / (ACTIONS[action.name] * 1000);
-      if (p < 1) name = action.name; else action = null;
-    }
-    Pup3D.pose(stage.buddy, still && !name ? 0.5 : t, name, name ? p : 0);
+    action = Stage3D.poseBuddy(stage, action, ACTIONS, now);
     stage.renderer.render(stage.scene, stage.camera);
   }
 
@@ -270,9 +185,7 @@ var Garden3D = (function () {
     action = null;
     wonAt = 0;
     azimuth = AZIMUTH; // every level starts from the same view
-    refit = true;
-    map.innerHTML = '';
-    map.appendChild(stage.renderer.domElement);
+    Stage3D.show(stage, map);
     return true;
   }
 

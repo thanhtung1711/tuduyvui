@@ -8,7 +8,7 @@ var Mirror = (function () {
     y: { name: 'nón vàng', emoji: '🟨' }, g: { name: 'bóng xanh lá', emoji: '🟢' }
   };
   var SHOW_MS = 1700;    // wrong cells stay marked this long
-  var WIN_WAIT_MS = 1300;
+  var WIN_WAIT_MS = 2300; // the puppy finishes its dance before the win box comes
 
   // ---------- logic (no page needed; tests/check-mirrors.js uses it too) ----------
   function shape(level) { return { w: level.grid[0].length, h: level.grid.length, mirror: level.mirror }; }

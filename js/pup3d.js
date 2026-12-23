@@ -9,6 +9,7 @@
 // Pup3D.place(col, row, angle, ms)   stand on a cell; angle in degrees, 0 = up, clockwise.
 //                                    ms > 0 walks or turns there from the last place
 // Pup3D.bones(left)                  which bones are still there: { 'row,col': true }
+// Pup3D.house()                     the cell the house stands on, 'row,col' ('' = no house)
 // Pup3D.act(name)                    'bump' | 'happy' | 'celebrate'
 // Pup3D.build() / Pup3D.pose(...)    the puppy alone, for other games
 var Pup3D = (function () {
@@ -22,18 +23,7 @@ var Pup3D = (function () {
     collar: 0xe5484d, pink: 0xff8fa8, gold: 0xffc933, white: 0xffffff
   };
 
-  function add(geometry, material, x, y, z, parent) {
-    var m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  }
-  function group(x, y, z, parent) {
-    var g = new THREE.Group();
-    g.position.set(x, y, z);
-    parent.add(g);
-    return g;
-  }
+  var add = Stage3D.add, group = Stage3D.group;
   function ball(r) { return new THREE.SphereGeometry(r, 28, 20); }
   function matt(color) { return new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 }); }
 
@@ -232,78 +222,39 @@ var Pup3D = (function () {
         }
       });
     });
-    return { group: board, bones: bones, cols: cols, rows: rows };
+    return { group: board, bones: bones, cols: cols, rows: rows, house: house ? house[0] + ',' + house[1] : '' };
   }
 
   // ---------- stage: one canvas, moved into each new map ----------
   var stage = null, failed = false;
   var from = null, to = null, movedAt = 0, moveMs = 0, action = null;
-  var azimuth = AZIMUTH, dragX = null, refit = false;
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function makeStage() {
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.domElement.className = 'pup3d';
-    wireDrag(renderer.domElement);
-    var scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2a8, 1.7));
-    var sun = new THREE.DirectionalLight(0xffffff, 2.0);
-    sun.position.set(4, 8, 6);
-    scene.add(sun);
-    var pup = build();
-    scene.add(pup.root);
-    return { renderer: renderer, scene: scene, camera: new THREE.PerspectiveCamera(30, 1, 0.5, 500), pup: pup,
-      parts: makeParts(), board: null, width: 0, height: 0, start: performance.now() };
-  }
+  var azimuth = AZIMUTH;
+  var still = Stage3D.still;
 
   // Drag sideways to walk the camera round the board.
-  function wireDrag(canvas) {
-    canvas.addEventListener('pointerdown', function (e) { dragX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', function (e) {
-      if (dragX === null) return;
-      azimuth -= (e.clientX - dragX) * TURN_PER_PIXEL;
-      dragX = e.clientX;
-      refit = true;
-    });
-    var release = function () { dragX = null; };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
+  function makeStage() {
+    var made = Stage3D.make(false);
+    made.pup = build();
+    made.scene.add(made.pup.root);
+    made.parts = makeParts();
+    made.board = null;
+    Stage3D.wire(made, { slop: 0, drag: function (pixels) { azimuth -= pixels * TURN_PER_PIXEL; made.refit = true; } });
+    return made;
   }
 
   // Zoom and centre the view so the whole board just fills the canvas.
   function fitCamera() {
-    var cam = stage.camera, b = stage.board, v = new THREE.Vector3(), i;
-    var radius = 2.4 * Math.max(b.cols, b.rows) * T, lo = [1, 1], hi = [-1, -1];
-    cam.aspect = stage.width / stage.height;
-    cam.zoom = 1;
-    cam.clearViewOffset();
-    cam.position.set(radius * Math.sin(azimuth) * Math.cos(ELEVATION), radius * Math.sin(ELEVATION),
-      radius * Math.cos(azimuth) * Math.cos(ELEVATION));
-    cam.lookAt(0, 0.3, 0);
-    cam.updateProjectionMatrix();
-    cam.updateMatrixWorld();
-    for (i = 0; i < 8; i++) {
-      v.set((i & 1 ? 1 : -1) * (b.cols * T / 2 + 0.25), i & 2 ? 2 : -0.87, (i & 4 ? 1 : -1) * (b.rows * T / 2 + 0.25)).project(cam);
-      lo = [Math.min(lo[0], v.x), Math.min(lo[1], v.y)];
-      hi = [Math.max(hi[0], v.x), Math.max(hi[1], v.y)];
-    }
-    cam.zoom = 1.94 / Math.max(hi[0] - lo[0], hi[1] - lo[1]);
-    cam.setViewOffset(stage.width, stage.height, cam.zoom * (lo[0] + hi[0]) / 4 * stage.width,
-      -cam.zoom * (lo[1] + hi[1]) / 4 * stage.height, stage.width, stage.height);
+    var b = stage.board, radius = 2.4 * Math.max(b.cols, b.rows) * T, x = b.cols * T / 2 + 0.25, z = b.rows * T / 2 + 0.25;
+    Stage3D.fit(stage, [radius * Math.sin(azimuth) * Math.cos(ELEVATION), radius * Math.sin(ELEVATION),
+      radius * Math.cos(azimuth) * Math.cos(ELEVATION)], [0, 0.3, 0], { x0: -x, x1: x, y0: -0.87, y1: 2, z0: -z, z1: z });
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
-    var canvas = stage.renderer.domElement, w = canvas.clientWidth, h = canvas.clientHeight, b = stage.board;
-    if (!w || !h || !to || !b) return; // the puzzle screen is not showing
-    if (w !== stage.width || h !== stage.height) {
-      stage.width = w; stage.height = h;
-      stage.renderer.setSize(w, h, false);
-      refit = true;
-    }
-    if (refit) { fitCamera(); refit = false; }
-    var name = '', p = moveMs ? Math.min(1, (now - movedAt) / moveMs) : 1;
+    var b = stage.board;
+    if (!Stage3D.showing(stage) || !to || !b) return; // the puzzle screen is not showing
+    if (stage.refit) fitCamera();
+    var name = '', p = moveMs ? Math.max(0, Math.min(1, (now - movedAt) / moveMs)) : 1;
     if (p < 1) name = from.x !== to.x || from.z !== to.z ? 'walk' : 'turn';
     else if (action) {
       var q = (now - action.at) / (ACTIONS[action.name] * 1000);
@@ -336,10 +287,8 @@ var Pup3D = (function () {
     stage.board = makeBoard(grid, stage.parts);
     stage.scene.add(stage.board.group);
     azimuth = AZIMUTH; // every level starts from the same view
-    refit = true;
     to = null;
-    map.innerHTML = '';
-    map.appendChild(stage.renderer.domElement);
+    Stage3D.show(stage, map);
     return true;
   }
 
@@ -360,8 +309,9 @@ var Pup3D = (function () {
     });
   }
 
+  function house() { return stage.board.house; }
   function act(name) { action = { name: name, at: performance.now() }; }
 
   // build and pose: the puppy alone, for other games (js/garden3d.js)
-  return { attach: attach, place: place, bones: bones, act: act, build: build, pose: pose };
+  return { attach: attach, place: place, bones: bones, house: house, act: act, build: build, pose: pose };
 })();

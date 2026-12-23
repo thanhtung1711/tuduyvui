@@ -8,7 +8,7 @@ var Bead = (function () {
     y: { name: 'vàng', css: '#ffc933' }, g: { name: 'xanh lá', css: '#3fae5a' } };
   var SHAPES = { o: 'tròn', c: 'vuông', t: 'nón' };
   var SHOW_MS = 1700;    // wrong beads stay marked this long
-  var WIN_WAIT_MS = 1300;
+  var WIN_WAIT_MS = 2300; // the puppy finishes its dance before the win box comes
 
   // ---------- logic (no page needed; tests/check-beads.js uses it too) ----------
   function shapesOf(level) { return level.shapes || level.colors.replace(/./g, 'o'); }

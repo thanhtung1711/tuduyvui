@@ -13,7 +13,7 @@ var Scale = (function () {
   var PAN_MAX = 12;       // items that fit on a pan
   var SWING_MS = 1500;    // the scale swings before the result is told
   var HOLD_MS = 1300;     // a wrong result stays up this long
-  var WIN_WAIT_MS = 1300;
+  var WIN_WAIT_MS = 2300; // the puppy finishes its dance before the win box comes
 
   // ---------- logic (no page needed; tests/check-scales.js uses it too) ----------
   function list(pan) { return pan ? pan.split(' ') : []; }

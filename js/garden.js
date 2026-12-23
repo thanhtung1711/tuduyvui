@@ -7,7 +7,7 @@ var Garden = (function () {
     { name: 'cà rốt', emoji: '🥕' }, { name: 'bông cải', emoji: '🥦' }, { name: 'cà tím', emoji: '🍆' },
     { name: 'bắp ngô', emoji: '🌽' }, { name: 'cà chua', emoji: '🍅' }, { name: 'nấm', emoji: '🍄' }];
   var UNIT = { row: 'hàng', col: 'cột', box: 'luống' };
-  var WIN_WAIT_MS = 1400; // the garden dances before the win box comes
+  var WIN_WAIT_MS = 2300; // the puppy finishes its dance before the win box comes
 
   // ---------- logic (no page needed; tests/check-gardens.js uses it too) ----------
   // n = 4: plots of 2 x 2; n = 6: plots 3 wide and 2 high.

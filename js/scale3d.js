@@ -17,18 +17,7 @@ var Scale3D = (function () {
   var POP_MS = 300;
   var THUMBS = ['b1', 'b2', 'b3', 'b4', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6'];
 
-  function add(geometry, material, x, y, z, parent) {
-    var m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  }
-  function group(x, y, z, parent) {
-    var g = new THREE.Group();
-    g.position.set(x, y, z);
-    parent.add(g);
-    return g;
-  }
+  var add = Stage3D.add, group = Stage3D.group;
   function matt(color, rough) { return new THREE.MeshStandardMaterial({ color: color, roughness: rough || 0.75 }); }
 
   function makeParts() {
@@ -93,44 +82,18 @@ var Scale3D = (function () {
 
   // ---------- stage: one canvas, moved into each new map ----------
   var stage = null, failed = false, row = null, action = null, thumbs = {}, lastFrame = 0;
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function lights(scene) {
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2a8, 1.7));
-    var sun = new THREE.DirectionalLight(0xffffff, 2.0);
-    sun.position.set(4, 8, 6);
-    scene.add(sun);
-  }
+  var still = Stage3D.still;
 
   function makeStage() {
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.domElement.className = 'pup3d still';
-    var scene = new THREE.Scene();
-    lights(scene);
-    var buddy = Pup3D.build();
-    buddy.parts.arrow.visible = false;
-    buddy.root.rotation.y = -0.5; // looks at the child, a little towards the scales
-    scene.add(buddy.root);
-    return { renderer: renderer, scene: scene, camera: new THREE.PerspectiveCamera(30, 1, 0.5, 500), buddy: buddy,
-      parts: makeParts(), width: 0, height: 0, start: performance.now() };
+    var made = Stage3D.make(true);
+    made.parts = makeParts();
+    Stage3D.buddy(made).root.rotation.y = -0.5; // looks at the child, a little towards the scales
+    return made;
   }
 
-  // Small pictures of the items for the buttons, drawn once with the same renderer.
+  // Small pictures of the items for the buttons.
   function makeThumbs() {
-    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 50);
-    lights(scene);
-    camera.position.set(1.1, 1.9, 3.1);
-    camera.lookAt(0, 0.68, 0);
-    stage.renderer.setSize(96, 96, false);
-    THUMBS.forEach(function (id) {
-      var item = makeItem(id, stage.parts);
-      scene.add(item);
-      stage.renderer.render(scene, camera);
-      thumbs[id] = stage.renderer.domElement.toDataURL('image/png');
-      scene.remove(item);
-    });
-    stage.width = 0; // back to the size of the page on the next frame
+    thumbs = Stage3D.thumbs(stage, THUMBS, function (id) { return makeItem(id, stage.parts); }, [1.1, 1.9, 3.1], 0.68);
   }
 
   function makeRow(count, L) {
@@ -143,36 +106,17 @@ var Scale3D = (function () {
 
   // Zoom and centre the view so the whole row just fills the canvas.
   function fitCamera() {
-    var cam = stage.camera, b = row.box, v = new THREE.Vector3(), i, lo = [1, 1], hi = [-1, -1];
-    var cx = (b.x0 + b.x1) / 2, radius = 2.6 * Math.max(b.x1 - b.x0, 8);
-    cam.aspect = stage.width / stage.height;
-    cam.zoom = 1;
-    cam.clearViewOffset();
-    cam.position.set(cx, 1.8 + radius * Math.sin(ELEVATION), radius * Math.cos(ELEVATION));
-    cam.lookAt(cx, 1.8, 0);
-    cam.updateProjectionMatrix();
-    cam.updateMatrixWorld();
-    for (i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.x1 : b.x0, i & 2 ? PIVOT_Y + 0.6 : -0.4, i & 4 ? b.z1 : b.z0).project(cam);
-      lo = [Math.min(lo[0], v.x), Math.min(lo[1], v.y)];
-      hi = [Math.max(hi[0], v.x), Math.max(hi[1], v.y)];
-    }
-    cam.zoom = 1.94 / Math.max(hi[0] - lo[0], hi[1] - lo[1]);
-    cam.setViewOffset(stage.width, stage.height, cam.zoom * (lo[0] + hi[0]) / 4 * stage.width,
-      -cam.zoom * (lo[1] + hi[1]) / 4 * stage.height, stage.width, stage.height);
+    var b = row.box, cx = (b.x0 + b.x1) / 2, radius = 2.6 * Math.max(b.x1 - b.x0, 8);
+    Stage3D.fit(stage, [cx, 1.8 + radius * Math.sin(ELEVATION), radius * Math.cos(ELEVATION)], [cx, 1.8, 0],
+      { x0: b.x0, x1: b.x1, y0: -0.4, y1: PIVOT_Y + 0.6, z0: b.z0, z1: b.z1 });
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
-    var canvas = stage.renderer.domElement, w = canvas.clientWidth, h = canvas.clientHeight;
     var dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
-    if (!w || !h || !row) return; // the scale screen is not showing
-    if (w !== stage.width || h !== stage.height) {
-      stage.width = w; stage.height = h;
-      stage.renderer.setSize(w, h, false);
-      fitCamera();
-    }
+    if (!Stage3D.showing(stage) || !row) return; // the scale screen is not showing
+    if (stage.refit) fitCamera();
     row.scales.forEach(function (s) {
       // the beam swings past its place a little before it settles
       s.speed += ((s.target - s.angle) * 60 - s.speed * 7) * dt;
@@ -182,16 +126,11 @@ var Scale3D = (function () {
         pan.group.position.set(pan.side * HALF * Math.cos(s.angle), PIVOT_Y + pan.side * HALF * Math.sin(s.angle), 0);
         if (!pan.pop) return;
         var q = Math.min(1, (now - pan.pop.at) / POP_MS);
-        pan.pop.item.scale.setScalar(pan.pop.size * Math.max(0.01, 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2)));
+        pan.pop.item.scale.setScalar(pan.pop.size * Stage3D.pop(q));
         if (q >= 1) pan.pop = null;
       });
     });
-    var name = '', p = 0, t = (now - stage.start) / 1000;
-    if (action) {
-      p = (now - action.at) / (ACTIONS[action.name] * 1000);
-      if (p < 1) name = action.name; else action = null;
-    }
-    Pup3D.pose(stage.buddy, still && !name ? 0.5 : t, name, name ? p : 0);
+    action = Stage3D.poseBuddy(stage, action, ACTIONS, now);
     stage.renderer.render(stage.scene, stage.camera);
   }
 
@@ -208,9 +147,7 @@ var Scale3D = (function () {
     stage.scene.add(row.group);
     stage.buddy.root.position.set(row.buddyAt[0], 0, row.buddyAt[1]);
     action = null;
-    stage.width = 0; // fit the camera to this row on the next frame
-    map.innerHTML = '';
-    map.appendChild(stage.renderer.domElement);
+    Stage3D.show(stage, map);
     return true;
   }
 

@@ -18,18 +18,7 @@ var Bead3D = (function () {
   var POP_MS = 300, DANCE_MS = 2600;
   var COLORS = { r: 0xe5484d, b: 0x4a7dff, y: 0xffc933, g: 0x3fae5a };
 
-  function add(geometry, material, x, y, z, parent) {
-    var m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  }
-  function group(x, y, z, parent) {
-    var g = new THREE.Group();
-    g.position.set(x, y, z);
-    parent.add(g);
-    return g;
-  }
+  var add = Stage3D.add, group = Stage3D.group;
   function matt(color, rough) { return new THREE.MeshStandardMaterial({ color: color, roughness: rough || 0.7 }); }
 
   // A "?" to lie on an empty place.
@@ -118,111 +107,46 @@ var Bead3D = (function () {
 
   // ---------- stage: one canvas, moved into each new map ----------
   var stage = null, failed = false, layout = null, state = null, onTap = null, action = null, wonAt = 0, thumbs = {};
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function lights(scene) {
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2a8, 1.7));
-    var sun = new THREE.DirectionalLight(0xffffff, 2.0);
-    sun.position.set(4, 8, 6);
-    scene.add(sun);
-  }
+  var still = Stage3D.still;
 
   function makeStage() {
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.domElement.className = 'pup3d still';
-    var scene = new THREE.Scene();
-    lights(scene);
-    var buddy = Pup3D.build();
-    buddy.parts.arrow.visible = false;
-    scene.add(buddy.root);
-    var made = { renderer: renderer, scene: scene, camera: new THREE.PerspectiveCamera(30, 1, 0.5, 500), buddy: buddy,
-      parts: makeParts(), ray: new THREE.Raycaster(), width: 0, height: 0, start: performance.now() };
-    wireTaps(renderer.domElement);
+    var made = Stage3D.make(true);
+    made.parts = makeParts();
+    Stage3D.buddy(made);
+    Stage3D.wire(made, { slop: TAP_SLOP, tap: function (e) {
+      var at = layout && onTap ? Stage3D.pick(made, e, layout.places.map(function (place) { return place.group; }), 'place') : undefined;
+      if (at !== undefined) onTap(at);
+    } });
     return made;
   }
 
-  // Small pictures of the beads for the tray, drawn once with the same renderer.
+  // Small pictures of the beads for the tray.
   function makeThumbs() {
-    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 50);
-    lights(scene);
-    camera.position.set(1.0, 2.0, 2.9);
-    camera.lookAt(0, MID - 0.05, 0);
-    stage.renderer.setSize(96, 96, false);
-    ['o', 'c', 't'].forEach(function (shape) {
-      Object.keys(COLORS).forEach(function (color) {
-        var bead = makeBead(color + shape, stage.parts);
-        scene.add(bead);
-        stage.renderer.render(scene, camera);
-        thumbs[color + shape] = stage.renderer.domElement.toDataURL('image/png');
-        scene.remove(bead);
-      });
-    });
-    stage.width = 0; // back to the size of the page on the next frame
-  }
-
-  function wireTaps(canvas) {
-    var down = null;
-    canvas.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
-    canvas.addEventListener('pointerup', function (e) {
-      var tap = down && Math.abs(e.clientX - down.x) <= TAP_SLOP && Math.abs(e.clientY - down.y) <= TAP_SLOP;
-      down = null;
-      if (!tap || !layout || !onTap) return;
-      var box = canvas.getBoundingClientRect(), hit, node;
-      stage.ray.setFromCamera(new THREE.Vector2((e.clientX - box.left) / box.width * 2 - 1, 1 - (e.clientY - box.top) / box.height * 2), stage.camera);
-      hit = stage.ray.intersectObjects(layout.places.map(function (place) { return place.group; }), true)[0];
-      for (node = hit && hit.object; node; node = node.parent) {
-        if (node.userData.place !== undefined) return onTap(node.userData.place);
-      }
-    });
-    canvas.addEventListener('pointercancel', function () { down = null; });
+    var ids = [];
+    ['o', 'c', 't'].forEach(function (shape) { Object.keys(COLORS).forEach(function (color) { ids.push(color + shape); }); });
+    thumbs = Stage3D.thumbs(stage, ids, function (id) { return makeBead(id, stage.parts); }, [1.0, 2.0, 2.9], MID - 0.05);
   }
 
   // Zoom and centre the view so the whole picture just fills the canvas.
   function fitCamera() {
-    var cam = stage.camera, b = layout.box, v = new THREE.Vector3(), i, lo = [1, 1], hi = [-1, -1];
-    var cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, radius = 2.4 * Math.max(b.x1 - b.x0, b.z1 - b.z0);
-    cam.aspect = stage.width / stage.height;
-    cam.zoom = 1;
-    cam.clearViewOffset();
-    cam.position.set(cx, radius * Math.sin(ELEVATION), cz + radius * Math.cos(ELEVATION));
-    cam.lookAt(cx, 0.3, cz);
-    cam.updateProjectionMatrix();
-    cam.updateMatrixWorld();
-    for (i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.x1 : b.x0, i & 2 ? 1.6 : -0.8, i & 4 ? b.z1 : b.z0).project(cam);
-      lo = [Math.min(lo[0], v.x), Math.min(lo[1], v.y)];
-      hi = [Math.max(hi[0], v.x), Math.max(hi[1], v.y)];
-    }
-    // fill the canvas: the wider of the two decides
-    cam.zoom = 1.94 / Math.max(hi[0] - lo[0], hi[1] - lo[1]);
-    cam.setViewOffset(stage.width, stage.height, cam.zoom * (lo[0] + hi[0]) / 4 * stage.width,
-      -cam.zoom * (lo[1] + hi[1]) / 4 * stage.height, stage.width, stage.height);
+    var b = layout.box, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, radius = 2.4 * Math.max(b.x1 - b.x0, b.z1 - b.z0);
+    Stage3D.fit(stage, [cx, radius * Math.sin(ELEVATION), cz + radius * Math.cos(ELEVATION)], [cx, 0.3, cz],
+      { x0: b.x0, x1: b.x1, y0: -0.8, y1: 1.6, z0: b.z0, z1: b.z1 });
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
-    var canvas = stage.renderer.domElement, w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || !layout || !state) return; // the bead screen is not showing
-    if (w !== stage.width || h !== stage.height) {
-      stage.width = w; stage.height = h;
-      stage.renderer.setSize(w, h, false);
-      fitCamera();
-    }
+    if (!Stage3D.showing(stage) || !layout || !state) return; // the bead screen is not showing
+    if (stage.refit) fitCamera();
     var t = (now - stage.start) / 1000, dance = wonAt ? Math.max(0, 1 - (now - wonAt) / DANCE_MS) : 0;
     layout.places.forEach(function (place, i) {
       var q = place.bornAt ? Math.min(1, (now - place.bornAt) / POP_MS) : 1;
-      place.holder.scale.setScalar(Math.max(0.01, 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2)));
+      place.holder.scale.setScalar(Stage3D.pop(q));
       place.holder.rotation.z = state.bad[i] && !still ? Math.sin(t * 12) * 0.14 : 0;
       place.holder.position.y = place.top - 0.03 + (dance ? Math.abs(Math.sin(Math.max(0, (now - wonAt) / 1000 * 6 - place.wave))) * 0.5 * dance : 0);
       if (place.ring.visible) place.ring.scale.setScalar(still ? 1 : 1 + Math.sin(t * 5) * 0.06);
     });
-    var name = '', p = 0;
-    if (action) {
-      p = (now - action.at) / (ACTIONS[action.name] * 1000);
-      if (p < 1) name = action.name; else action = null;
-    }
-    Pup3D.pose(stage.buddy, still && !name ? 0.5 : t, name, name ? p : 0);
+    action = Stage3D.poseBuddy(stage, action, ACTIONS, now);
     stage.renderer.render(stage.scene, stage.camera);
   }
 
@@ -243,9 +167,7 @@ var Bead3D = (function () {
     state = null;
     action = null;
     wonAt = 0;
-    stage.width = 0; // fit the camera to this layout on the next frame
-    map.innerHTML = '';
-    map.appendChild(stage.renderer.domElement);
+    Stage3D.show(stage, map);
     return true;
   }
 
