@@ -1,6 +1,7 @@
 // What the 3D picture of every game needs: a canvas with lights and a camera, the camera fitted to
 // the picture, taps and drags, small pictures for buttons, and the puppy that watches.
-// Used by js/pup3d.js, garden3d.js, scale3d.js, mirror3d.js, bead3d.js, box3d.js and detective3d.js (three.js r159).
+// Used by js/pup3d.js, garden3d.js, scale3d.js, mirror3d.js, bead3d.js, box3d.js, detective3d.js, pour3d.js,
+// sort3d.js, tower3d.js, bridge3d.js and pipe3d.js (three.js r159).
 //
 // Stage3D.add(geometry, material, x, y, z, parent)  a mesh at a place
 // Stage3D.group(x, y, z, parent)                    an empty group at a place

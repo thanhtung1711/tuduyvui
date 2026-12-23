@@ -12,6 +12,11 @@
   <link rel="stylesheet" href="css/bead.css">
   <link rel="stylesheet" href="css/box.css">
   <link rel="stylesheet" href="css/detective.css">
+  <link rel="stylesheet" href="css/pour.css">
+  <link rel="stylesheet" href="css/sort.css">
+  <link rel="stylesheet" href="css/tower.css">
+  <link rel="stylesheet" href="css/bridge.css">
+  <link rel="stylesheet" href="css/pipe.css">
 </head>
 <body>
 
@@ -193,6 +198,103 @@
   </div>
 </section>
 
+<!-- 11. Pour puzzles -->
+<section class="screen" id="screen-pour">
+  <div class="topbar">
+    <button class="round" id="btn-pour-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="pour-title"></span>
+    <span class="pill right" id="pour-who"></span>
+  </div>
+  <p class="say" id="pour-say"></p>
+  <div class="map-box"><div class="map" id="pour-map"></div></div>
+  <div class="basket">
+    <div class="goal-card" id="pour-goal"></div>
+    <div class="count-card" id="pour-count"></div>
+    <p class="how">Chạm nơi lấy nước, rồi chạm nơi rót tới. Rót tới khi bình kia đầy hoặc bình này hết nước.</p>
+    <div class="row">
+      <button class="btn white" id="pour-clear">↺ Làm lại</button>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Sort puzzles -->
+<section class="screen" id="screen-sort">
+  <div class="topbar">
+    <button class="round" id="btn-sort-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="sort-title"></span>
+    <span class="pill right" id="sort-who"></span>
+  </div>
+  <p class="say" id="sort-say"></p>
+  <div class="map-box"><div class="map" id="sort-map"></div></div>
+  <div class="basket">
+    <div class="prog-title"><b>Khay hạt</b><small id="sort-left"></small></div>
+    <div id="sort-tray"></div>
+    <div class="row">
+      <button class="btn white" id="sort-clear">↺ Làm lại</button>
+      <button class="btn green" id="sort-check">🔍 Kiểm tra</button>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Tower puzzles -->
+<section class="screen" id="screen-tower">
+  <div class="topbar">
+    <button class="round" id="btn-tower-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="tower-title"></span>
+    <span class="pill right" id="tower-who"></span>
+  </div>
+  <p class="say" id="tower-say"></p>
+  <div class="map-box"><div class="map" id="tower-map"></div></div>
+  <div class="basket">
+    <div class="prog-title"><b>Hình mẫu</b><small>xếp cho giống thế này</small></div>
+    <div class="tower-goal" id="tower-goal"></div>
+    <div class="count-card" id="tower-count"></div>
+    <p class="how">Chạm một đĩa để nhấc chiếc bánh trên cùng, chạm đĩa khác để đặt xuống.</p>
+    <div class="row">
+      <button class="btn white" id="tower-clear">↺ Làm lại</button>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Bridge puzzles -->
+<section class="screen" id="screen-bridge">
+  <div class="topbar">
+    <button class="round" id="btn-bridge-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="bridge-title"></span>
+    <span class="pill right" id="bridge-who"></span>
+  </div>
+  <p class="say" id="bridge-say"></p>
+  <div class="map-box"><div class="map" id="bridge-map"></div></div>
+  <div class="basket">
+    <div class="goal-card" id="bridge-goal"></div>
+    <div class="count-card" id="bridge-count"></div>
+    <p class="how" id="bridge-how"></p>
+    <div class="row">
+      <button class="btn white" id="bridge-back">↩ Lùi lại</button>
+      <button class="btn white" id="bridge-clear">↺ Làm lại</button>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Pipe puzzles -->
+<section class="screen" id="screen-pipe">
+  <div class="topbar">
+    <button class="round" id="btn-pipe-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="pipe-title"></span>
+    <span class="pill right" id="pipe-who"></span>
+  </div>
+  <p class="say" id="pipe-say"></p>
+  <div class="map-box"><div class="map" id="pipe-map"></div></div>
+  <div class="basket">
+    <div class="goal-card" id="pipe-goal"></div>
+    <div class="count-card" id="pipe-count"></div>
+    <p class="how">Chạm một đoạn ống để xoay. Ống có nước thì chuyển màu xanh. Xoay càng ít lần càng nhiều sao.</p>
+    <div class="row">
+      <button class="btn white" id="pipe-clear">↺ Làm lại</button>
+    </div>
+  </div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -230,6 +332,21 @@
 <script src="js/detective-data.js"></script>
 <script src="js/detective3d.js"></script>
 <script src="js/detective.js"></script>
+<script src="js/pour-data.js"></script>
+<script src="js/pour3d.js"></script>
+<script src="js/pour.js"></script>
+<script src="js/sort-data.js"></script>
+<script src="js/sort3d.js"></script>
+<script src="js/sort.js"></script>
+<script src="js/tower-data.js"></script>
+<script src="js/tower3d.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/bridge-data.js"></script>
+<script src="js/bridge3d.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/pipe-data.js"></script>
+<script src="js/pipe3d.js"></script>
+<script src="js/pipe.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

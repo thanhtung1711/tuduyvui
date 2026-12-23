@@ -60,9 +60,34 @@ var GARDEN_STAGES = [
         grid: ['13.4', '421.', '....', '.4..']
       },
       {
+        id: 'veg-corner', title: 'Góc vườn',
+        intro: 'Bắt đầu từ góc nào có nhiều cây nhất: ở đó dễ đoán nhất!',
+        grid: ['.4..', '.12.', '1.43', '4...']
+      },
+      {
+        id: 'veg-left', title: 'Dồn về một bên',
+        intro: 'Cây trồng sẵn dồn về bên trái. Dùng chúng để đoán dần sang bên phải nhé!',
+        grid: ['1...', '32..', '43..', '.14.']
+      },
+      {
         id: 'veg-few', title: 'Vườn vắng',
         intro: 'Ít cây trồng sẵn hơn rồi. Bí thì bấm Gợi ý, Cún chỉ cho!',
         grid: ['3..4', '....', '.132', '..4.']
+      },
+      {
+        id: 'veg-middle', title: 'Giữa vườn',
+        intro: 'Tìm ô mà hàng, cột và luống của nó đã có đủ ba loại rau khác nhau.',
+        grid: ['.31.', '..4.', '3...', '.23.']
+      },
+      {
+        id: 'veg-slant', title: 'Hàng chéo',
+        intro: 'Trồng được một cây rồi thì xem lại các ô bên cạnh: sẽ có ô mới đoán được!',
+        grid: ['1...', '43..', '..3.', '3..4']
+      },
+      {
+        id: 'veg-five', title: 'Chỉ năm cây',
+        intro: 'Chỉ có năm cây trồng sẵn. Thử hỏi: trong luống này, bông cải còn trồng được ở ô nào?',
+        grid: ['.3..', '1..4', '..13', '....']
       },
       {
         id: 'veg-hard4', title: 'Thử thách vườn nhỏ',
@@ -80,9 +105,19 @@ var GARDEN_STAGES = [
         grid: ['.36452', '42516.', '...5.6', '56.241', '.1.625', '652.14']
       },
       {
+        id: 'veg-rows', title: 'Hàng sắp đầy',
+        intro: 'Tìm hàng chỉ còn thiếu một cây, trồng vào đó trước rồi mới tới hàng khác.',
+        grid: ['..436.', '361254', '645132', '.3..4.', '.1..23', '4235.6']
+      },
+      {
         id: 'veg-long', title: 'Luống dài',
         intro: 'Luống bây giờ có 2 hàng, 3 cột. Tìm luống sắp đầy trước nhé!',
         grid: ['456123', '.12..6', '63.4.2', '5.4..1', '.6.2.4', '.43615']
+      },
+      {
+        id: 'veg-cols', title: 'Cột sắp đầy',
+        intro: 'Cột nào chỉ còn một, hai ô trống? Bắt đầu từ đó nhé!',
+        grid: ['163.45', '..4.61', '.42.56', '.1642.', '6.153.', '43...2']
       },
       {
         id: 'veg-slow', title: 'Kiên nhẫn nào',
@@ -90,9 +125,24 @@ var GARDEN_STAGES = [
         grid: ['.3.156', '.5123.', '.2.6..', '16432.', '..6.13', '.15.62']
       },
       {
+        id: 'veg-step', title: 'Từng bước một',
+        intro: 'Mỗi cây trồng đúng lại mở ra một ô mới. Đừng vội!',
+        grid: ['.46.25', '.3..61', '.145..', '3.514.', '.612.3', '..361.']
+      },
+      {
         id: 'veg-thin6', title: 'Vườn lớn thưa cây',
         intro: 'Nhiều ô trống hơn rồi. Nhìn kỹ hàng, cột và luống nhé!',
         grid: ['1..56.', '3.5.24', '....46', '.4.35.', '216435', '.5..1.']
+      },
+      {
+        id: 'veg-wide', title: 'Vườn rộng thênh thang',
+        intro: 'Ô nào khó thì bỏ qua, tìm ô khác dễ hơn rồi quay lại sau.',
+        grid: ['52..63', '3.6...', '2..316', '.31.24', '.526..', '.6...2']
+      },
+      {
+        id: 'veg-thinnest', title: 'Thưa nhất vườn',
+        intro: 'Ít cây trồng sẵn nhất từ trước tới giờ. Bí quá thì bấm Gợi ý, Cún chỉ cho!',
+        grid: ['..12.6', '.5....', '6.2..3', '3..4..', '16..25', '.2.641']
       },
       {
         id: 'veg-master', title: 'Người làm vườn giỏi',

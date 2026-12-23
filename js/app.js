@@ -70,6 +70,11 @@ var App = (function () {
     { id: 'bead', name: 'Chuỗi Hạt Của Cún', sub: 'Tìm quy luật, chọn hạt còn thiếu', icon: '📿', stages: BEAD_STAGES, start: startBead },
     { id: 'box', name: 'Cún Xếp Hộp', sub: 'Đếm hộp, nhìn từ các phía, xếp theo hình', icon: '📦', stages: BOX_STAGES, start: startBox },
     { id: 'det', name: 'Cún Thám Tử', sub: 'Đọc gợi ý, tìm nhà cho từng bạn', icon: '🕵️', stages: DETECTIVE_STAGES, start: startDetective },
+    { id: 'pour', name: 'Cún Rót Nước', sub: 'Rót qua lại cho được đúng số lít', icon: '🫗', stages: POUR_STAGES, start: startPour },
+    { id: 'sort', name: 'Cún Phân Loại', sub: 'Hạt nào vào vòng nào?', icon: '⭕', stages: SORT_STAGES, start: startSort },
+    { id: 'tower', name: 'Tháp Bánh Của Cún', sub: 'Chuyển bánh cho giống hình mẫu', icon: '🍰', stages: TOWER_STAGES, start: startTower },
+    { id: 'bridge', name: 'Cún Qua Cầu', sub: 'Nhặt hết xương mà không bị kẹt', icon: '🌉', stages: BRIDGE_STAGES, start: startBridge },
+    { id: 'pipe', name: 'Đường Ống Của Cún', sub: 'Xoay ống cho nước chảy tới bát', icon: '🔧', stages: PIPE_STAGES, start: startPipe },
     { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
   ];
   var game = GAMES[0]; // the game being played
@@ -124,6 +129,11 @@ var App = (function () {
     Bead.stop();
     Box.stop();
     Detective.stop();
+    Pour.stop();
+    Sort.stop();
+    Tower.stop();
+    Bridge.stop();
+    Pipe.stop();
     $('win').hidden = true;
   }
   function show(id) {
@@ -345,6 +355,41 @@ var App = (function () {
     Detective.start(level, { onSound: Sound.play, onWin: showWin });
   }
 
+  function startPour(level, p) {
+    $('pour-title').textContent = level.title;
+    $('pour-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-pour');
+    Pour.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
+  function startSort(level, p) {
+    $('sort-title').textContent = level.title;
+    $('sort-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-sort');
+    Sort.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
+  function startTower(level, p) {
+    $('tower-title').textContent = level.title;
+    $('tower-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-tower');
+    Tower.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
+  function startBridge(level, p) {
+    $('bridge-title').textContent = level.title;
+    $('bridge-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-bridge');
+    Bridge.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
+  function startPipe(level, p) {
+    $('pipe-title').textContent = level.title;
+    $('pipe-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-pipe');
+    Pipe.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
   // r: { level, stars, text, ok: praise for one star (optional) }
   function showWin(r) {
     var p = kid(), won = award(p, r.level, r.stars);
@@ -386,6 +431,11 @@ var App = (function () {
     $('btn-bead-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-box-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-detective-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-pour-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-sort-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-tower-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-bridge-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-pipe-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();
   }

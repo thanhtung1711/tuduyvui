@@ -72,6 +72,31 @@ var SCALE_STAGES = [
         id: 'bal-mixed', title: 'Đĩa có hai loại rau', kind: 'fill',
         intro: 'Đĩa bên kia có cả bông cải lẫn cà chua. Đổi hết ra cà chua xem được mấy quả!',
         weights: { v2: 3, v5: 1 }, rules: [{ l: 'v2', r: 'v5 v5 v5' }], left: 'v2 v5', tray: ['v5']
+      },
+      {
+        id: 'bal-four-each', title: 'Một đổi bốn', kind: 'fill',
+        intro: '1 bắp ngô nặng bằng 4 cây nấm. Vậy 2 bắp ngô bằng mấy cây nấm?',
+        weights: { v4: 4, v6: 1 }, rules: [{ l: 'v4', r: 'v6 v6 v6 v6' }], left: 'v4 v4', tray: ['v6']
+      },
+      {
+        id: 'bal-half', title: 'Chia đôi cân mẫu', kind: 'fill',
+        intro: '2 cà tím nặng bằng 6 cà chua. Vậy 1 cà tím bằng mấy cà chua?',
+        weights: { v3: 3, v5: 1 }, rules: [{ l: 'v3 v3', r: 'v5 v5 v5 v5 v5 v5' }], left: 'v3', tray: ['v5']
+      },
+      {
+        id: 'bal-mixed-two', title: 'Đổi rồi cộng thêm', kind: 'fill',
+        intro: 'Đĩa bên kia có 2 bông cải và 1 cà rốt. Đổi bông cải ra cà rốt rồi cộng lại nhé!',
+        weights: { v2: 2, v1: 1 }, rules: [{ l: 'v2', r: 'v1 v1' }], left: 'v2 v2 v1', tray: ['v1']
+      },
+      {
+        id: 'bal-three-two', title: 'Hai đổi ba', kind: 'fill',
+        intro: '2 bắp ngô nặng bằng 3 cà chua. Vậy 4 bắp ngô bằng mấy cà chua?',
+        weights: { v4: 3, v5: 2 }, rules: [{ l: 'v4 v4', r: 'v5 v5 v5' }], left: 'v4 v4 v4 v4', tray: ['v5']
+      },
+      {
+        id: 'bal-big', title: 'Đĩa đầy rau', kind: 'fill',
+        intro: 'Nhiều rau quá! Đổi 3 cà tím ra nấm, rồi cộng thêm cây nấm đang nằm sẵn trên đĩa.',
+        weights: { v3: 3, v6: 1 }, rules: [{ l: 'v3', r: 'v6 v6 v6' }], left: 'v3 v3 v3 v6', tray: ['v6']
       }
     ]
   },
@@ -97,6 +122,31 @@ var SCALE_STAGES = [
         id: 'bal-back', title: 'Nghĩ ngược lại', kind: 'fill',
         intro: '1 bông cải bằng 2 bắp ngô, cũng bằng 6 cà chua. Vậy 1 bắp ngô bằng mấy cà chua?',
         weights: { v2: 6, v4: 3, v5: 1 }, rules: [{ l: 'v2', r: 'v4 v4' }, { l: 'v2', r: 'v5 v5 v5 v5 v5 v5' }], left: 'v4', tray: ['v5']
+      },
+      {
+        id: 'bal-chain-two', title: 'Hai bắp ngô', kind: 'fill',
+        intro: 'Đổi bắp ngô ra bông cải, rồi bông cải ra cà rốt. Vậy 2 bắp ngô bằng mấy cà rốt?',
+        weights: { v4: 4, v2: 2, v1: 1 }, rules: [{ l: 'v4', r: 'v2 v2' }, { l: 'v2', r: 'v1 v1' }], left: 'v4 v4', tray: ['v1']
+      },
+      {
+        id: 'bal-two-kinds', title: 'Mỗi cân một loại', kind: 'fill',
+        intro: 'Mỗi cân mẫu cho biết một loại rau. Đổi cà tím và cà chua ra nấm rồi cộng lại!',
+        weights: { v3: 2, v5: 3, v6: 1 }, rules: [{ l: 'v3', r: 'v6 v6' }, { l: 'v5', r: 'v6 v6 v6' }], left: 'v3 v5', tray: ['v6']
+      },
+      {
+        id: 'bal-two-kinds-more', title: 'Ba món trên đĩa', kind: 'fill',
+        intro: '1 bông cải bằng 3 cà rốt, 1 bắp ngô bằng 2 cà rốt. Đĩa bên kia bằng mấy cà rốt tất cả?',
+        weights: { v2: 3, v4: 2, v1: 1 }, rules: [{ l: 'v2', r: 'v1 v1 v1' }, { l: 'v4', r: 'v1 v1' }], left: 'v2 v4 v4', tray: ['v1']
+      },
+      {
+        id: 'bal-sum', title: 'Bớt đi', kind: 'fill',
+        intro: 'Bông cải và cà tím cộng lại bằng 5 cây nấm, mà cà tím bằng 2 cây nấm. Vậy bông cải bằng mấy cây nấm?',
+        weights: { v2: 3, v3: 2, v6: 1 }, rules: [{ l: 'v2 v3', r: 'v6 v6 v6 v6 v6' }, { l: 'v3', r: 'v6 v6' }], left: 'v2', tray: ['v6']
+      },
+      {
+        id: 'bal-back-two', title: 'Ba củ cà rốt', kind: 'fill',
+        intro: '1 bắp ngô bằng 4 cà chua, cũng bằng 2 cà rốt. Vậy 3 cà rốt bằng mấy cà chua?',
+        weights: { v4: 4, v1: 2, v5: 1 }, rules: [{ l: 'v4', r: 'v5 v5 v5 v5' }, { l: 'v4', r: 'v1 v1' }], left: 'v1 v1 v1', tray: ['v5']
       },
       {
         id: 'bal-master', title: 'Người cân giỏi', kind: 'fill',

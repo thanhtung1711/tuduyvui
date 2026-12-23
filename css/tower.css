@@ -1,0 +1,24 @@
+/* Cake-tower puzzles: plates of cakes on one side; the picture to copy and the count of moves on the other.
+   .say, .map-box and .map come from coding.css; .basket and .row from garden.css; .count-card and .how from pour.css. */
+#screen-tower.on { display: grid; overflow: hidden; gap: 12px; padding: 12px 16px;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(280px, 29%);
+  grid-template-areas: 'top top' 'say basket' 'map basket'; }
+#screen-tower .topbar { grid-area: top; margin: 0; }
+.tower-goal { display: flex; gap: 6px; background: #fff3dc; border-radius: 16px; padding: 10px 8px 8px; height: 150px; }
+/* three plates drawn flat: cakes are bars, widest at the bottom */
+.tower-peg { flex: 1; min-width: 0; border: 0; background: none; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.tower-peg i { display: block; width: var(--w); height: 20px; border-radius: 7px; background: var(--c); box-shadow: inset 0 5px 0 #fffaf0; }
+.tower-peg i.up { margin-bottom: 18px; outline: 4px solid #ff9f1c; }
+.tower-peg u { display: block; width: 100%; height: 7px; border-radius: 4px; background: #b9c6d8; }
+
+/* Flat board, only where 3D cannot be drawn */
+.map.tower-flat { display: flex; gap: 10px; width: 100%; height: 100%; max-height: 320px; background: none; }
+.map.tower-flat .tower-peg { cursor: pointer; }
+.map.tower-flat .tower-peg i { height: 34px; }
+
+@media (max-width: 900px) {
+  #screen-tower.on { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'say' 'map' 'basket'; }
+  .tower-goal { height: 110px; }
+  .tower-peg i { height: 14px; }
+  #screen-tower .how { display: none; }
+}
