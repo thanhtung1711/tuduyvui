@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/coding.css">
   <link rel="stylesheet" href="css/garden.css">
+  <link rel="stylesheet" href="css/scale.css">
 </head>
 <body>
 
@@ -106,6 +107,18 @@
   </div>
 </section>
 
+<!-- 6. Balance puzzles -->
+<section class="screen" id="screen-scale">
+  <div class="topbar">
+    <button class="round" id="btn-scale-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="scale-title"></span>
+    <span class="pill right" id="scale-who"></span>
+  </div>
+  <p class="say" id="scale-say"></p>
+  <div class="map-box"><div class="map" id="scale-map"></div></div>
+  <div class="basket" id="scale-panel"></div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -127,6 +140,9 @@
 <script src="js/garden-data.js"></script>
 <script src="js/garden3d.js"></script>
 <script src="js/garden.js"></script>
+<script src="js/scale-data.js"></script>
+<script src="js/scale3d.js"></script>
+<script src="js/scale.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

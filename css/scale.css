@@ -1,0 +1,29 @@
+/* Balance puzzles: scales on one side, the answer panel on the other.
+   .say, .map-box and .map come from coding.css; .basket, .veg and .row from garden.css. */
+#screen-scale.on { display: grid; overflow: hidden; gap: 12px; padding: 12px 16px;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 32%);
+  grid-template-areas: 'top top' 'say basket' 'map basket'; }
+#screen-scale .topbar { grid-area: top; margin: 0; }
+.pup3d.still { cursor: default; }
+
+.picks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.rule { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: #f4f7fb; border-radius: 14px; padding: 4px 8px; }
+.rule img { width: 44px; height: 44px; margin: 0 -4px; }
+.rule .emo { font-size: 28px; }
+.rule b { font-size: 30px; color: #6a7a99; }
+.tray { display: flex; gap: 10px; align-items: stretch; }
+.tray .veg { flex: 1; flex-direction: row; gap: 8px; min-height: 76px; font-size: 20px; }
+.tray .num { height: auto; min-height: 76px; background: #f3e6d6; box-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
+.busy .tray, .busy #scale-clear, .busy #scale-weigh { opacity: .45; }
+
+/* Flat scales, only where 3D cannot be drawn */
+.flat-scales { display: flex; flex-direction: column; gap: 14px; }
+.flat-scale { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 16px; padding: 10px 16px; font-size: 34px; }
+.flat-scale b { font-size: 20px; color: #6a7a99; }
+.flat-scale .mine { background: #fff3bf; border-radius: 12px; padding: 2px 10px; min-width: 60px; text-align: center; }
+#scale-map:not(.is-3d) { display: block; overflow: visible; }
+
+@media (max-width: 900px) {
+  #screen-scale.on { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'say' 'map' 'basket'; }
+  .picks { grid-template-columns: repeat(4, 1fr); }
+}

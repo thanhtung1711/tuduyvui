@@ -8,6 +8,9 @@ Trò chơi luyện tư duy logic cho trẻ tiểu học, chạy thẳng trên tr
 **Vườn Rau Của Cún:** sudoku hình — trồng rau sao cho mỗi hàng, mỗi cột, mỗi
 luống đủ các loại rau. 3 chặng, 15 màn: vườn 4x4 rồi vườn 6x6.
 
+**Cân Của Cún:** cân thăng bằng — tìm hộp nặng nhất, rồi đặt rau lên đĩa sao cho
+cân bằng. 3 chặng, 15 màn: nặng hay nhẹ, cho cân bằng, đổi qua đổi lại.
+
 ## Chạy
 
 Mở `index.html` bằng trình duyệt (máy tính hoặc tablet).

@@ -9,6 +9,7 @@
 // Garden3D.act(name)                  the puppy: 'happy' | 'no' | 'think' | 'celebrate'
 //                                     ('celebrate' also makes the vegetables dance)
 // Garden3D.thumb(v)                   small picture of vegetable v (data URL) for the basket
+// Garden3D.veg(v)                     vegetable v alone, for other games
 var Garden3D = (function () {
   var T = 2;                            // one bed, in the puppy's units
   var GAP = 0.34;                       // path between plots
@@ -94,6 +95,9 @@ var Garden3D = (function () {
     return g;
   }
 
+  var shared = null;
+  function sharedParts() { return shared || (shared = makeParts()); }
+
   // ---------- garden ----------
   function makePlot(S, L) {
     var n = S.n, across = n / S.bw, down = n / S.bh, plot = new THREE.Group(), cells = [], i, r, c, x, z, cell, bx, by;
@@ -150,7 +154,7 @@ var Garden3D = (function () {
     buddy.root.rotation.y = -0.55; // looks at the child, a little towards the garden
     scene.add(buddy.root);
     var made = { renderer: renderer, scene: scene, camera: new THREE.PerspectiveCamera(30, 1, 0.5, 500), buddy: buddy,
-      parts: makeParts(), ray: new THREE.Raycaster(), width: 0, height: 0, start: performance.now() };
+      parts: sharedParts(), ray: new THREE.Raycaster(), width: 0, height: 0, start: performance.now() };
     wireInput(renderer.domElement);
     return made;
   }
@@ -301,5 +305,6 @@ var Garden3D = (function () {
 
   function thumb(v) { return thumbs[v] || ''; }
 
-  return { attach: attach, update: update, act: act, thumb: thumb };
+  // veg: one vegetable alone, for other games (js/scale3d.js)
+  return { attach: attach, update: update, act: act, thumb: thumb, veg: function (v) { return makeVeg(v, sharedParts()); } };
 })();
