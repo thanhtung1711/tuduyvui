@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/mirror.css">
   <link rel="stylesheet" href="css/bead.css">
   <link rel="stylesheet" href="css/box.css">
+  <link rel="stylesheet" href="css/detective.css">
 </head>
 <body>
 
@@ -172,6 +173,26 @@
   <div class="basket" id="box-panel"></div>
 </section>
 
+<!-- 10. Detective puzzles -->
+<section class="screen" id="screen-detective">
+  <div class="topbar">
+    <button class="round" id="btn-detective-back" title="Về bản đồ">⬅</button>
+    <span class="pill" id="detective-title"></span>
+    <span class="pill right" id="detective-who"></span>
+  </div>
+  <p class="say" id="detective-say"></p>
+  <div class="map-box"><div class="map" id="detective-map"></div></div>
+  <div class="basket">
+    <div class="prog-title"><b>Gợi ý</b><small>đọc hết rồi hãy xếp</small></div>
+    <div id="detective-clues"></div>
+    <div id="detective-tray"></div>
+    <div class="row">
+      <button class="btn white" id="detective-clear">↺ Làm lại</button>
+      <button class="btn green" id="detective-check">🔍 Kiểm tra</button>
+    </div>
+  </div>
+</section>
+
 <div class="win" id="win" hidden>
   <div class="result">
     <div class="big-stars" id="win-stars"></div>
@@ -206,6 +227,9 @@
 <script src="js/box-data.js"></script>
 <script src="js/box3d.js"></script>
 <script src="js/box.js"></script>
+<script src="js/detective-data.js"></script>
+<script src="js/detective3d.js"></script>
+<script src="js/detective.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

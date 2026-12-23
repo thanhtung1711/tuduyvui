@@ -69,6 +69,7 @@ var App = (function () {
     { id: 'mir', name: 'Cún Soi Gương', sub: 'Xếp khối cho giống hệt hình trong gương', icon: '🪞', stages: MIRROR_STAGES, start: startMirror },
     { id: 'bead', name: 'Chuỗi Hạt Của Cún', sub: 'Tìm quy luật, chọn hạt còn thiếu', icon: '📿', stages: BEAD_STAGES, start: startBead },
     { id: 'box', name: 'Cún Xếp Hộp', sub: 'Đếm hộp, nhìn từ các phía, xếp theo hình', icon: '📦', stages: BOX_STAGES, start: startBox },
+    { id: 'det', name: 'Cún Thám Tử', sub: 'Đọc gợi ý, tìm nhà cho từng bạn', icon: '🕵️', stages: DETECTIVE_STAGES, start: startDetective },
     { id: 'soon', name: 'Trò mới', sub: 'Sắp có', icon: '🎁', stages: [] }
   ];
   var game = GAMES[0]; // the game being played
@@ -122,6 +123,7 @@ var App = (function () {
     Mirror.stop();
     Bead.stop();
     Box.stop();
+    Detective.stop();
     $('win').hidden = true;
   }
   function show(id) {
@@ -336,6 +338,13 @@ var App = (function () {
     Box.start(level, { onSound: Sound.play, onWin: showWin });
   }
 
+  function startDetective(level, p) {
+    $('detective-title').textContent = level.title;
+    $('detective-who').innerHTML = faceHtml(p.face) + ' ' + esc(p.name);
+    show('screen-detective');
+    Detective.start(level, { onSound: Sound.play, onWin: showWin });
+  }
+
   // r: { level, stars, text, ok: praise for one star (optional) }
   function showWin(r) {
     var p = kid(), won = award(p, r.level, r.stars);
@@ -376,6 +385,7 @@ var App = (function () {
     $('btn-mirror-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-bead-back').onclick = function () { Sound.play('click'); showMap(); };
     $('btn-box-back').onclick = function () { Sound.play('click'); showMap(); };
+    $('btn-detective-back').onclick = function () { Sound.play('click'); showMap(); };
     $('win-map').onclick = function () { Sound.play('click'); showMap(); };
     showProfiles();
   }
